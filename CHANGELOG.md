@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.6](https://github.com/Shir0o/wave/compare/v1.1.5...v1.1.6) (2026-12-01)
+
+
+### Bug Fixes
+
+* **ui:** ensure WCAG AA contrast for hero text over wave surfaces ([#44](https://github.com/Shir0o/wave/issues/44)) ([580ec30](https://github.com/Shir0o/wave/commit/580ec30fdef68c1ec682ebee0b589f7e9352e46b))
+
 ## [1.1.5](https://github.com/Shir0o/wave/compare/v1.1.4...v1.1.5) (2026-11-23)
 
 
