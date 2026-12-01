@@ -96,7 +96,8 @@ class AppThemeColors {
     wave1: const Color(0xFF5CC3EC),
     wave2: const Color(0xFF7FD4F2),
     fillTop: const Color(0xFF5CC3EC),
-    fillBot: const Color(0xFF2589CF),
+    // Deep enough that onWave (#0B2B45) clears WCAG AA (4.95:1) at high fill.
+    fillBot: const Color(0xFF3B9EE0),
     bar: const Color(0xFFBFE6F4),
     trackOff: const Color(0xFFCFE6EC),
   );
@@ -126,10 +127,12 @@ class AppThemeColors {
     toastBg: const Color(0xFF1C3446),
     toastText: const Color(0xFFEAF6FF),
     shadow: Colors.black.withOpacity(0.40),
-    wave1: const Color(0xFF2F9FCE),
-    wave2: const Color(0xFF3FB3DD),
-    fillTop: const Color(0xFF2F9FCE),
-    fillBot: const Color(0xFF155A8C),
+    wave1: const Color(0xFF166494),
+    // onWave (#EAF6FF) clears 4.7:1 on every painted surface: 4.79:1 on the
+    // brightest wave2, 5.82:1 on wave1/fillTop, 8.51:1 on fillBot.
+    wave2: const Color(0xFF1C72A4),
+    fillTop: const Color(0xFF166494),
+    fillBot: const Color(0xFF0F4A73),
     bar: const Color(0xFF22506B),
     trackOff: const Color(0xFF2B4459),
   );
