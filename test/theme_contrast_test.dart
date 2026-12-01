@@ -79,6 +79,29 @@ void main() {
     });
   });
 
+  group('hero wave surfaces', () {
+    test('onWave ink clears WCAG AA on every painted wave surface', () {
+      for (final theme in [AppThemeColors.light, AppThemeColors.dark]) {
+        final surfaces = <String, Color>{
+          'heroTop': theme.heroTop,
+          'heroBot': theme.heroBot,
+          'wave1': theme.wave1,
+          'wave2': theme.wave2,
+          'fillTop': theme.fillTop,
+          'fillBot': theme.fillBot,
+        };
+
+        for (final entry in surfaces.entries) {
+          expect(
+            _contrast(theme.onWave, entry.value),
+            greaterThanOrEqualTo(4.5),
+            reason: 'onWave on ${entry.key} (${entry.value})',
+          );
+        }
+      }
+    });
+  });
+
   group('Material theme', () {
     test('uses Wave accents instead of the Material purple baseline', () {
       final light = buildWaveTheme(AppThemeColors.light, Brightness.light);

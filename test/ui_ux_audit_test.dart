@@ -14,6 +14,7 @@ import 'package:wave/screens/reminders_screen.dart';
 import 'package:wave/screens/smart_log_screen.dart';
 import 'package:wave/screens/sync_screen.dart';
 import 'package:wave/state/app_state.dart';
+import 'package:wave/theme/app_theme.dart';
 import 'mock_health.dart';
 
 void main() {
@@ -26,6 +27,43 @@ void main() {
     // the metric-matched families registered below still render every label.
     GoogleFonts.config.allowRuntimeFetching = false;
     await _loadAuditFonts();
+  });
+
+  // The hero hydration figures ('34%', '34 of 100 fl oz') are painted in
+  // onWave over live WavePainter surfaces, which the widget-level contrast
+  // guideline cannot sample because the backdrop is canvas paint, not a widget
+  // background. Assert the token pairs directly so the UI/UX audit covers them
+  // in both themes.
+  test('hero hydration ink clears WCAG AA on every wave surface', () {
+    double contrast(Color a, Color b) {
+      final double aLum = a.computeLuminance();
+      final double bLum = b.computeLuminance();
+      final double lighter = aLum > bLum ? aLum : bLum;
+      final double darker = aLum > bLum ? bLum : aLum;
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    for (final (themeName, theme) in [
+      ('light', AppThemeColors.light),
+      ('dark', AppThemeColors.dark),
+    ]) {
+      final surfaces = <String, Color>{
+        'heroTop': theme.heroTop,
+        'heroBot': theme.heroBot,
+        'wave1': theme.wave1,
+        'wave2': theme.wave2,
+        'fillTop': theme.fillTop,
+        'fillBot': theme.fillBot,
+      };
+
+      for (final entry in surfaces.entries) {
+        expect(
+          contrast(theme.onWave, entry.value),
+          greaterThanOrEqualTo(4.5),
+          reason: '$themeName onWave on ${entry.key}',
+        );
+      }
+    }
   });
 
   final variants = [
