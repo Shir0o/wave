@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.7](https://github.com/Shir0o/wave/compare/v1.1.6...v1.1.7) (2026-12-02)
+
+
+### Bug Fixes
+
+* **android:** bump Gradle 9.5.0 / AGP 9.3.1 to meet Flutter minimum ([#35](https://github.com/Shir0o/wave/issues/35)) ([b343c68](https://github.com/Shir0o/wave/commit/b343c68debf822d7019cd8653adf62958fb35b0a))
+
 ## [1.1.6](https://github.com/Shir0o/wave/compare/v1.1.5...v1.1.6) (2026-12-01)
 
 
