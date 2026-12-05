@@ -43,7 +43,7 @@ ThemeData buildWaveTheme(AppThemeColors colors, Brightness brightness) {
   // fewer partially covered fringe pixels for the audit to sample.
   final ButtonStyle dialogActionStyle = TextButton.styleFrom(
     foregroundColor: colors.text,
-    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+    textStyle: GoogleFonts.fredoka(fontWeight: FontWeight.w700),
   );
 
   return ThemeData(
@@ -60,7 +60,14 @@ ThemeData buildWaveTheme(AppThemeColors colors, Brightness brightness) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       dialBackgroundColor: colors.surfaceSoft,
       dialHandColor: colors.accent2,
-      dialTextColor: colors.text,
+      // The selected dial number sits on the accent hand, so it needs the
+      // on-primary ink rather than the page text token; the dark navy text
+      // only clears ~2.4:1 on the teal hand in light mode.
+      dialTextColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? scheme.onPrimary
+            : colors.text,
+      ),
       hourMinuteColor: colors.surfaceSoft,
       hourMinuteTextColor: colors.text,
       dayPeriodColor: colors.surfaceSoft,

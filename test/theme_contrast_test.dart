@@ -113,6 +113,56 @@ void main() {
       expect(dark.colorScheme.surface, AppThemeColors.dark.surface);
     });
 
+    test('time picker dial text clears AA selected and unselected', () {
+      for (final (name, theme) in [
+        ('light', buildWaveTheme(AppThemeColors.light, Brightness.light)),
+        ('dark', buildWaveTheme(AppThemeColors.dark, Brightness.dark)),
+      ]) {
+        final picker = theme.timePickerTheme;
+        final dialText = picker.dialTextColor! as WidgetStateColor;
+        final selectedInk = dialText.resolve(<WidgetState>{
+          WidgetState.selected,
+        });
+        final unselectedInk = dialText.resolve(<WidgetState>{});
+
+        expect(
+          _contrast(selectedInk, picker.dialHandColor!),
+          greaterThanOrEqualTo(4.5),
+          reason: '$name selected dial number on the dial hand',
+        );
+        expect(
+          _contrast(unselectedInk, picker.dialBackgroundColor!),
+          greaterThanOrEqualTo(4.5),
+          reason: '$name unselected dial number on the dial',
+        );
+      }
+    });
+
+    test('time picker Cancel/OK labels use a loaded Fredoka bold face', () {
+      final boldFamily = GoogleFonts.fredoka(
+        fontWeight: FontWeight.w700,
+      ).fontFamily;
+
+      for (final (name, theme) in [
+        ('light', buildWaveTheme(AppThemeColors.light, Brightness.light)),
+        ('dark', buildWaveTheme(AppThemeColors.dark, Brightness.dark)),
+      ]) {
+        final picker = theme.timePickerTheme;
+
+        for (final (label, style) in [
+          ('Cancel', picker.cancelButtonStyle!),
+          ('OK', picker.confirmButtonStyle!),
+        ]) {
+          final textStyle = style.textStyle!.resolve(<WidgetState>{});
+          expect(
+            textStyle?.fontFamily,
+            boldFamily,
+            reason: '$name $label action label font family',
+          );
+        }
+      }
+    });
+
     test('time picker Cancel/OK text clears 5.5:1 and its AA blend', () {
       for (final theme in [
         buildWaveTheme(AppThemeColors.light, Brightness.light),
