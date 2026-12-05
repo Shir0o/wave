@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.8](https://github.com/Shir0o/wave/compare/v1.1.7...v1.1.8) (2026-12-05)
+
+
+### Bug Fixes
+
+* **ui:** fix time picker dial contrast and action button font ([#47](https://github.com/Shir0o/wave/issues/47)) ([c8daebe](https://github.com/Shir0o/wave/commit/c8daebe754af94585bac3e37fa3bfbc730a79107))
+
 ## [1.1.7](https://github.com/Shir0o/wave/compare/v1.1.6...v1.1.7) (2026-12-02)
 
 
