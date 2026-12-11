@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.9](https://github.com/Shir0o/wave/compare/v1.1.8...v1.1.9) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ui:** align trends weekly chart bars to bottom baseline ([#50](https://github.com/Shir0o/wave/issues/50)) ([14915f3](https://github.com/Shir0o/wave/commit/14915f30d570b5c8605e04dbff8e9bfd9ed42026))
+
 ## [1.1.8](https://github.com/Shir0o/wave/compare/v1.1.7...v1.1.8) (2026-12-05)
 
 
