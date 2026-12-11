@@ -232,6 +232,7 @@ class TrendsScreen extends StatelessWidget {
                                     builder: (context, animPct, child) {
                                       return FractionallySizedBox(
                                         heightFactor: animPct,
+                                        alignment: Alignment.bottomCenter,
                                         child: Container(
                                           width: 22,
                                           decoration: BoxDecoration(
