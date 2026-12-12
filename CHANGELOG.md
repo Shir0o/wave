@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Shir0o/wave/compare/v1.1.9...v1.2.0) (2026-12-12)
+
+
+### Features
+
+* **brand:** replace default Flutter app icon with Wave icon ([#52](https://github.com/Shir0o/wave/issues/52)) ([d722977](https://github.com/Shir0o/wave/commit/d72297789b6136a9f452cfe3c8398fecb5fdcbe5))
+
 ## [1.1.9](https://github.com/Shir0o/wave/compare/v1.1.8...v1.1.9) (2026-12-11)
 
 
