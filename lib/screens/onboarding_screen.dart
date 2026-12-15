@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
+import 'package:wave/theme/wave_theme.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -61,7 +61,7 @@ class OnboardingScreen extends StatelessWidget {
                 // Heading
                 Text(
                   'Ride your\nhydration wave.',
-                  style: GoogleFonts.fredoka(
+                  style: waveText(
                     fontSize: 34,
                     fontWeight: FontWeight.w600,
                     color: theme.text,
@@ -72,7 +72,7 @@ class OnboardingScreen extends StatelessWidget {
                 // Subheading
                 Text(
                   'Log any drink in plain words, catch smart nudges, and sync straight to Health Connect.',
-                  style: GoogleFonts.fredoka(
+                  style: waveText(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
                     color: theme.text2,
@@ -98,7 +98,7 @@ class OnboardingScreen extends StatelessWidget {
                     children: [
                       Text(
                         'DAILY GOAL',
-                        style: GoogleFonts.fredoka(
+                        style: waveText(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: theme.text3,
@@ -125,7 +125,7 @@ class OnboardingScreen extends StatelessWidget {
                             children: [
                               Text(
                                 '${state.onbGoal.round()} oz',
-                                style: GoogleFonts.fredoka(
+                                style: waveText(
                                   fontSize: 40,
                                   fontWeight: FontWeight.w600,
                                   color: theme.text,
@@ -135,7 +135,7 @@ class OnboardingScreen extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 '≈ ${(state.onbGoal / 8.0).round()} cups a day',
-                                style: GoogleFonts.fredoka(
+                                style: waveText(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
                                   color: theme.text3,
@@ -191,7 +191,7 @@ class OnboardingScreen extends StatelessWidget {
                           children: [
                             Text(
                               'Sync to Health Connect',
-                              style: GoogleFonts.fredoka(
+                              style: waveText(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                                 color: theme.text,
@@ -199,7 +199,7 @@ class OnboardingScreen extends StatelessWidget {
                             ),
                             Text(
                               'Recommended',
-                              style: GoogleFonts.fredoka(
+                              style: waveText(
                                 fontSize: 12,
                                 color: theme.text3,
                                 fontWeight: FontWeight.w400,
@@ -252,7 +252,7 @@ class OnboardingScreen extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Text(
                           'Dive in',
-                          style: GoogleFonts.fredoka(
+                          style: waveText(
                             fontSize: 17,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,

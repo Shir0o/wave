@@ -1,6 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:wave/theme/app_theme.dart';
+
+/// Returns a text style using Wave's bundled Fredoka family.
+TextStyle waveText({
+  double? fontSize,
+  FontWeight? fontWeight,
+  Color? color,
+  double? letterSpacing,
+  double? height,
+  List<Shadow>? shadows,
+}) {
+  return TextStyle(
+    fontFamily: 'Fredoka',
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    color: color,
+    letterSpacing: letterSpacing,
+    height: height,
+    shadows: shadows,
+  );
+}
 
 /// Builds Wave's Material theme for [colors].
 ///
@@ -43,7 +62,7 @@ ThemeData buildWaveTheme(AppThemeColors colors, Brightness brightness) {
   // fewer partially covered fringe pixels for the audit to sample.
   final ButtonStyle dialogActionStyle = TextButton.styleFrom(
     foregroundColor: colors.text,
-    textStyle: GoogleFonts.fredoka(fontWeight: FontWeight.w700),
+    textStyle: waveText(fontWeight: FontWeight.w700),
   );
 
   return ThemeData(
@@ -51,7 +70,7 @@ ThemeData buildWaveTheme(AppThemeColors colors, Brightness brightness) {
     colorScheme: scheme,
     scaffoldBackgroundColor: colors.bg,
     useMaterial3: true,
-    fontFamily: GoogleFonts.fredoka().fontFamily,
+    fontFamily: 'Fredoka',
     // Keep dialogs on the exact surface token the contrast audit measures.
     dialogTheme: const DialogThemeData(surfaceTintColor: Colors.transparent),
     timePickerTheme: TimePickerThemeData(

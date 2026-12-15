@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:health/health.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,10 +31,10 @@ class AppState extends ChangeNotifier {
   ];
 
   // Health Connect & Other Apps settings
-  bool _healthConnectConnected = true;
+  bool _healthConnectConnected = false;
   String _lastSyncStr = '2 min ago';
   List<Map<String, dynamic>> _otherApps = [
-    {'name': 'Google Fit', 'connected': true, 'status': 'Connected'},
+    {'name': 'Google Fit', 'connected': false, 'status': 'Not connected'},
     {'name': 'Samsung Health', 'connected': false, 'status': 'Connect'},
     {'name': 'Fitbit', 'connected': false, 'status': 'Connect'},
   ];
@@ -75,7 +77,7 @@ class AppState extends ChangeNotifier {
 
   // Onboarding temporary states
   double _onbGoal = 100.0;
-  bool _onbConnect = true;
+  bool _onbConnect = false;
 
   // Toast notifications
   String? _toastMessage;
@@ -145,7 +147,8 @@ class AppState extends ChangeNotifier {
       _wakeTime = prefs.getString('wakeTime') ?? '7:00 AM';
       _sleepTime = prefs.getString('sleepTime') ?? '10:30 PM';
       _reminderInterval = prefs.getInt('reminderInterval') ?? 90;
-      _healthConnectConnected = prefs.getBool('healthConnectConnected') ?? true;
+      _healthConnectConnected =
+          prefs.getBool('healthConnectConnected') ?? false;
       _syncedSteps = prefs.getInt('syncedSteps') ?? 0;
       _syncedWeightLbs = prefs.getDouble('syncedWeightLbs') ?? 0.0;
 
@@ -246,8 +249,10 @@ class AppState extends ChangeNotifier {
             .toList();
       }
       notifyListeners();
-    } catch (e) {
-      debugPrint('Error loading preferences: $e');
+    } catch (_) {
+      if (kDebugMode) {
+        debugPrint('Error loading preferences');
+      }
     }
   }
 
@@ -275,8 +280,10 @@ class AppState extends ChangeNotifier {
 
       final permsJson = jsonEncode(_permissions);
       await prefs.setString('permissions', permsJson);
-    } catch (e) {
-      debugPrint('Error saving preferences: $e');
+    } catch (_) {
+      if (kDebugMode) {
+        debugPrint('Error saving preferences');
+      }
     }
   }
 
@@ -425,12 +432,18 @@ class AppState extends ChangeNotifier {
         endTime: entry.time,
       );
       if (success) {
-        debugPrint('Successfully wrote hydration to Health Connect: $liters L');
+        if (kDebugMode) {
+          debugPrint('Successfully wrote hydration to Health Connect');
+        }
       } else {
-        debugPrint('Failed to write hydration to Health Connect');
+        if (kDebugMode) {
+          debugPrint('Failed to write hydration to Health Connect');
+        }
       }
-    } catch (e) {
-      debugPrint('Error writing hydration to Health Connect: $e');
+    } catch (_) {
+      if (kDebugMode) {
+        debugPrint('Error writing hydration to Health Connect');
+      }
     }
   }
 
@@ -455,8 +468,10 @@ class AppState extends ChangeNotifier {
           );
         }
       }
-    } catch (e) {
-      debugPrint('Error writing nutrition to Health Connect: $e');
+    } catch (_) {
+      if (kDebugMode) {
+        debugPrint('Error writing nutrition to Health Connect');
+      }
     }
   }
 
@@ -616,7 +631,7 @@ class AppState extends ChangeNotifier {
           HealthDataType.DIETARY_ENERGY_CONSUMED,
         ];
       case 3: // Activity & workouts
-        return [HealthDataType.STEPS, HealthDataType.ACTIVE_ENERGY_BURNED];
+        return [HealthDataType.STEPS];
       case 4: // Body weight
         return [HealthDataType.WEIGHT];
       default:
@@ -632,11 +647,11 @@ class AppState extends ChangeNotifier {
         return [HealthDataAccess.WRITE];
       case 2:
         if (Platform.isAndroid) {
-          return [HealthDataAccess.READ_WRITE];
+          return [HealthDataAccess.WRITE];
         }
         return [HealthDataAccess.READ_WRITE, HealthDataAccess.READ_WRITE];
       case 3:
-        return [HealthDataAccess.READ, HealthDataAccess.READ];
+        return [HealthDataAccess.READ];
       case 4:
         return [HealthDataAccess.READ];
       default:
@@ -649,7 +664,9 @@ class AppState extends ChangeNotifier {
       if (Platform.isAndroid) {
         bool available = await Health().isHealthConnectAvailable();
         if (!available) {
-          debugPrint('Health Connect is not available on this device');
+          if (kDebugMode) {
+            debugPrint('Health Connect is not available on this device');
+          }
           return false;
         }
       }
@@ -688,8 +705,10 @@ class AppState extends ChangeNotifier {
         permissions: accessList,
       );
       return granted;
-    } catch (e) {
-      debugPrint('Error requesting health permissions: $e');
+    } catch (_) {
+      if (kDebugMode) {
+        debugPrint('Error requesting health permissions');
+      }
       return false;
     }
   }
@@ -800,8 +819,10 @@ class AppState extends ChangeNotifier {
       }
       _saveToPrefs();
       notifyListeners();
-    } catch (e) {
-      debugPrint('Error syncing with Health Connect: $e');
+    } catch (_) {
+      if (kDebugMode) {
+        debugPrint('Error syncing with Health Connect');
+      }
       if (!silent) {
         showToast('Sync failed');
       }

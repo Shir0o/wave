@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/screens/onboarding_screen.dart';
 import 'package:wave/state/app_state.dart';
+
 import 'mock_health.dart';
 
 void main() {
@@ -53,9 +54,13 @@ void main() {
         expect(state.onbGoal, 100.0);
         expect(find.text('100 oz'), findsOneWidget);
 
-        // Verify switch and toggle it
+        // Verify switch defaults off and toggles opt-in/out
         final switchFinder = find.byType(Switch);
         expect(switchFinder, findsOneWidget);
+        expect(state.onbConnect, false);
+        await tester.tap(switchFinder);
+        await tester.pump();
+        expect(state.onbConnect, true);
         await tester.tap(switchFinder);
         await tester.pump();
         expect(state.onbConnect, false);

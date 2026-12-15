@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
+import 'package:wave/theme/wave_theme.dart';
 import 'package:wave/utils/icon_helper.dart';
 
 class SmartLogScreen extends StatefulWidget {
@@ -105,7 +105,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                       children: [
                         Text(
                           'Smart log',
-                          style: GoogleFonts.fredoka(
+                          style: waveText(
                             fontSize: 22,
                             fontWeight: FontWeight.w600,
                             color: theme.text,
@@ -113,7 +113,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                         ),
                         Text(
                           'Just describe your drink',
-                          style: GoogleFonts.fredoka(
+                          style: waveText(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                             color: theme.text2,
@@ -147,14 +147,14 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                       onChanged: (text) => state.setAiText(text),
                       decoration: InputDecoration(
                         hintText: 'a venti latte and two glasses of water',
-                        hintStyle: GoogleFonts.fredoka(
+                        hintStyle: waveText(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                           color: theme.text3,
                         ),
                         border: InputBorder.none,
                       ),
-                      style: GoogleFonts.fredoka(
+                      style: waveText(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: theme.text,
@@ -224,7 +224,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                           const SizedBox(width: 8),
                           Text(
                             'Listening...',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: theme.accent2,
@@ -251,7 +251,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
               // Chips Trigger Header
               Text(
                 'TRY SAYING',
-                style: GoogleFonts.fredoka(
+                style: waveText(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: theme.text3,
@@ -293,7 +293,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                           heightFactor: 1,
                           child: Text(
                             label,
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                               color: theme.accent2,
@@ -367,7 +367,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                         "Here's what I got",
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.fredoka(
+                        style: waveText(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: theme.text,
@@ -390,7 +390,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                 child: Text(
                   '${(state.aiResult!.confidence * 100).round()}% match',
                   maxLines: 1,
-                  style: GoogleFonts.fredoka(
+                  style: waveText(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: theme.accent2,
@@ -439,7 +439,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                         children: [
                           Text(
                             it.name,
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: theme.text,
@@ -447,7 +447,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                           ),
                           Text(
                             '${it.oz.round()} oz · ${(it.factor * 100).round()}% hydration',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 12,
                               color: theme.text3,
                               fontWeight: FontWeight.w500,
@@ -458,7 +458,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                     ),
                     Text(
                       '+${it.hydration.round()}',
-                      style: GoogleFonts.fredoka(
+                      style: waveText(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: theme.accent2,
@@ -474,7 +474,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
           Text(
             '${state.aiResult!.oz.round()} oz total · counts as +${state.aiResult!.hydration.round()} oz water',
             textAlign: TextAlign.center,
-            style: GoogleFonts.fredoka(
+            style: waveText(
               fontSize: 13,
               color: theme.text2,
               fontWeight: FontWeight.w500,
@@ -500,7 +500,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                     child: Text(
                       'Clear',
                       maxLines: 1,
-                      style: GoogleFonts.fredoka(
+                      style: waveText(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -542,7 +542,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                         child: Text(
                           'Log all drinks',
                           maxLines: 1,
-                          style: GoogleFonts.fredoka(
+                          style: waveText(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
@@ -596,7 +596,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                   const SizedBox(width: 8),
                   Text(
                     'Last session',
-                    style: GoogleFonts.fredoka(
+                    style: waveText(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: theme.text,
@@ -606,7 +606,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
               ),
               Text(
                 lastTimeStr,
-                style: GoogleFonts.fredoka(
+                style: waveText(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: theme.text3,
@@ -644,7 +644,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                         const SizedBox(width: 8),
                         Text(
                           entry.name,
-                          style: GoogleFonts.fredoka(
+                          style: waveText(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: theme.text,
@@ -653,7 +653,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                         const SizedBox(width: 6),
                         Text(
                           '${entry.oz.round()} oz',
-                          style: GoogleFonts.fredoka(
+                          style: waveText(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                             color: theme.text3,
@@ -683,7 +683,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
-                textStyle: GoogleFonts.fredoka(
+                textStyle: waveText(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w600,
                 ),

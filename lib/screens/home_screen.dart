@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:wave/models/drink_entry.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
+import 'package:wave/theme/wave_theme.dart';
 import 'package:wave/utils/icon_helper.dart';
 import 'package:wave/widgets/wave_painter.dart';
 
@@ -87,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: 40),
                             Text(
                               'TODAY',
-                              style: GoogleFonts.fredoka(
+                              style: waveText(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: theme.onWave,
@@ -110,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   Text(
                                     '$animPct',
-                                    style: GoogleFonts.fredoka(
+                                    style: waveText(
                                       fontSize: 82,
                                       fontWeight: FontWeight.w600,
                                       color: theme.onWave,
@@ -126,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   Text(
                                     '%',
-                                    style: GoogleFonts.fredoka(
+                                    style: waveText(
                                       fontSize: 36,
                                       fontWeight: FontWeight.w600,
                                       color: theme.onWave,
@@ -145,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: 2),
                             Text(
                               '${animConsumed.round()} of ${state.goalOz.round()} fl oz',
-                              style: GoogleFonts.fredoka(
+                              style: waveText(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w500,
                                 color: theme.onWave,
@@ -186,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   dateStr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.fredoka(
+                                  style: waveText(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
                                     color: theme.text2,
@@ -197,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   greeting,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.fredoka(
+                                  style: waveText(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w600,
                                     color: theme.text,
@@ -329,7 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   children: [
                                     Text(
                                       'Smart log',
-                                      style: GoogleFonts.fredoka(
+                                      style: waveText(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                         color: Colors.white,
@@ -337,7 +337,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     Text(
                                       '"a large latte and two waters"',
-                                      style: GoogleFonts.fredoka(
+                                      style: waveText(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w400,
                                         color: Colors.white.withOpacity(0.95),
@@ -365,7 +365,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Expanded(
                         child: Text(
                           "Today's drinks",
-                          style: GoogleFonts.fredoka(
+                          style: waveText(
                             fontSize: 19,
                             fontWeight: FontWeight.w600,
                             color: theme.text,
@@ -375,7 +375,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(width: 8),
                       Text(
                         '${(todayConsumed / 8.0).toStringAsFixed(1)} cups',
-                        style: GoogleFonts.fredoka(
+                        style: waveText(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                           color: theme.text2,
@@ -390,10 +390,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 40.0),
                       child: Text(
                         'No drinks logged yet.',
-                        style: GoogleFonts.fredoka(
-                          color: theme.text3,
-                          fontSize: 14,
-                        ),
+                        style: waveText(color: theme.text3, fontSize: 14),
                       ),
                     )
                   else
@@ -455,7 +452,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 4),
                   Text(
                     title,
-                    style: GoogleFonts.fredoka(
+                    style: waveText(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: theme.text,
@@ -463,7 +460,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Text(
                     vol,
-                    style: GoogleFonts.fredoka(
+                    style: waveText(
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                       color: theme.text3,
@@ -537,7 +534,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Text(
                     entry.name,
-                    style: GoogleFonts.fredoka(
+                    style: waveText(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: theme.text,
@@ -545,7 +542,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Text(
                     '$timeStr · ${entry.source}',
-                    style: GoogleFonts.fredoka(
+                    style: waveText(
                       fontSize: 12,
                       color: theme.text3,
                       fontWeight: FontWeight.w500,
@@ -556,7 +553,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             Text(
               '${entry.oz.round()} oz',
-              style: GoogleFonts.fredoka(
+              style: waveText(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: theme.text,

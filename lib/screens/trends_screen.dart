@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
+import 'package:wave/theme/wave_theme.dart';
 
 class TrendsScreen extends StatelessWidget {
   const TrendsScreen({super.key});
@@ -38,7 +38,7 @@ class TrendsScreen extends StatelessWidget {
               // Header
               Text(
                 'Trends',
-                style: GoogleFonts.fredoka(
+                style: waveText(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
                   color: theme.text,
@@ -80,7 +80,7 @@ class TrendsScreen extends StatelessWidget {
                               const SizedBox(width: 6),
                               Text(
                                 'STREAK',
-                                style: GoogleFonts.fredoka(
+                                style: waveText(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                   color: Colors.white.withOpacity(0.95),
@@ -95,7 +95,7 @@ class TrendsScreen extends StatelessWidget {
                             children: [
                               Text(
                                 '${state.currentStreak}',
-                                style: GoogleFonts.fredoka(
+                                style: waveText(
                                   fontSize: 34,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white,
@@ -103,7 +103,7 @@ class TrendsScreen extends StatelessWidget {
                               ),
                               Text(
                                 ' days',
-                                style: GoogleFonts.fredoka(
+                                style: waveText(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white.withOpacity(0.95),
@@ -144,7 +144,7 @@ class TrendsScreen extends StatelessWidget {
                               const SizedBox(width: 6),
                               Text(
                                 'GOALS HIT',
-                                style: GoogleFonts.fredoka(
+                                style: waveText(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                   color: theme.text2,
@@ -155,7 +155,7 @@ class TrendsScreen extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             '$goalsHitCount/7',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 34,
                               fontWeight: FontWeight.w600,
                               color: theme.text,
@@ -189,7 +189,7 @@ class TrendsScreen extends StatelessWidget {
                       children: [
                         Text(
                           'This week',
-                          style: GoogleFonts.fredoka(
+                          style: waveText(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: theme.text,
@@ -197,7 +197,7 @@ class TrendsScreen extends StatelessWidget {
                         ),
                         Text(
                           'goal ${goal.round()} oz',
-                          style: GoogleFonts.fredoka(
+                          style: waveText(
                             fontSize: 13,
                             color: theme.text3,
                             fontWeight: FontWeight.w500,
@@ -252,7 +252,7 @@ class TrendsScreen extends StatelessWidget {
                                 // Label
                                 Text(
                                   labels[index],
-                                  style: GoogleFonts.fredoka(
+                                  style: waveText(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: isToday
@@ -293,7 +293,7 @@ class TrendsScreen extends StatelessWidget {
                         children: [
                           Text(
                             'DAILY AVG',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: theme.text3,
@@ -302,7 +302,7 @@ class TrendsScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             '${avgVal.round()} oz',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 24,
                               fontWeight: FontWeight.w600,
                               color: theme.text,
@@ -333,7 +333,7 @@ class TrendsScreen extends StatelessWidget {
                         children: [
                           Text(
                             'BEST DAY',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: theme.text3,
@@ -342,7 +342,7 @@ class TrendsScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             '${bestVal.round()} oz',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 24,
                               fontWeight: FontWeight.w600,
                               color: theme.text,
@@ -381,7 +381,7 @@ class TrendsScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         state.hydrationInsight,
-                        style: GoogleFonts.fredoka(
+                        style: waveText(
                           fontSize: 13,
                           color: theme.text2,
                           fontWeight: FontWeight.w500,

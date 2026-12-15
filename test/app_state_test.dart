@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
 import 'package:wave/state/app_state.dart';
+
 import 'mock_health.dart';
 
 void main() {
@@ -28,14 +29,14 @@ void main() {
         expect(state.entries.length, 7); // mock default entries
         expect(state.adaptiveReminders, true);
         expect(state.reminderInterval, 90);
-        expect(state.healthConnectConnected, true);
-        expect(state.lastSyncStr, 'just now');
+        expect(state.healthConnectConnected, false);
+        expect(state.lastSyncStr, '2 min ago');
         expect(state.permissions.length, 5);
         expect(state.aiText, '');
         expect(state.aiResult, isNull);
         expect(state.aiListening, false);
         expect(state.onbGoal, 100.0);
-        expect(state.onbConnect, true);
+        expect(state.onbConnect, false);
         expect(state.toastMessage, isNull);
       },
     );
@@ -281,6 +282,13 @@ void main() {
         final state = AppState();
         // Let init complete
         await Future.delayed(const Duration(milliseconds: 100));
+        expect(state.healthConnectConnected, false);
+
+        // Opt in (async path — _requestHealthPermissions is awaited internally)
+        state.toggleHealthConnect();
+        await Future.delayed(const Duration(milliseconds: 100));
+        expect(state.healthConnectConnected, true);
+        expect(state.lastSyncStr, 'just now');
 
         // Disconnect (sync path — no async needed since already connected)
         state.toggleHealthConnect();
@@ -288,11 +296,10 @@ void main() {
         expect(state.healthConnectConnected, false);
         expect(state.toastMessage, 'Disconnected');
 
-        // Reconnect (async path — _requestHealthPermissions is awaited internally)
+        // Reconnect
         state.toggleHealthConnect();
         await Future.delayed(const Duration(milliseconds: 100));
         expect(state.healthConnectConnected, true);
-        expect(state.lastSyncStr, 'just now');
 
         await state.syncNow();
         expect(state.lastSyncStr, 'just now');
@@ -331,7 +338,7 @@ void main() {
     test('finishOnboarding copies values to state and navigates home', () {
       final state = AppState();
       state.adjustOnbGoal(50.0); // onboard goal is 150
-      state.toggleOnbConnect(); // false
+      // Health Connect consent defaults to opted out.
 
       state.finishOnboarding();
       expect(state.goalOz, 150.0);
@@ -543,6 +550,7 @@ void main() {
       state.toggleOtherApp(1); // toggle Samsung Health
 
       expect(state.otherApps[1]['connected'], !initialStatus);
+      await Future.delayed(const Duration(milliseconds: 50));
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('otherApps'), isNotNull);
     });

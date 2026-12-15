@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:wave/screens/home_screen.dart';
 import 'package:wave/screens/onboarding_screen.dart';
@@ -125,7 +124,7 @@ class MainNavigationWrapper extends StatelessWidget {
                     child: Text(
                       state.toastMessage!,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.fredoka(
+                      style: waveText(
                         color: theme.toastText,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
@@ -272,7 +271,7 @@ class MainNavigationWrapper extends StatelessWidget {
                 child: Text(
                   label,
                   maxLines: 1,
-                  style: GoogleFonts.fredoka(
+                  style: waveText(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
                     color: textColor,
