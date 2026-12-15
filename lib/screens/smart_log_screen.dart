@@ -85,6 +85,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
               Row(
                 children: [
                   IconButton(
+                    tooltip: 'Back',
                     onPressed: () {
                       state.clearAi();
                       state.navigateTo('home');
@@ -165,6 +166,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                       children: [
                         // Voice mic button
                         IconButton(
+                          tooltip: 'Voice input',
                           onPressed: () => state.triggerVoiceSim(),
                           icon: Icon(Icons.mic_rounded, color: theme.accent2),
                           style: IconButton.styleFrom(
@@ -175,6 +177,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                         const SizedBox(width: 10),
                         // Photo trigger
                         IconButton(
+                          tooltip: 'Add from photo',
                           onPressed: () => state.triggerPhotoSim(),
                           icon: Icon(
                             Icons.photo_camera_rounded,
@@ -187,27 +190,31 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                         ),
                         const Spacer(),
                         // Send/Parse Action
-                        GestureDetector(
-                          onTap: () {
-                            state.setAiText(_controller.text);
-                            _scrollToResult();
-                          },
-                          child: Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [
-                                  theme.brandGradStart,
-                                  theme.brandGradEnd,
-                                ],
+                        Semantics(
+                          button: true,
+                          label: 'Parse entry',
+                          child: GestureDetector(
+                            onTap: () {
+                              state.setAiText(_controller.text);
+                              _scrollToResult();
+                            },
+                            child: Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    theme.brandGradStart,
+                                    theme.brandGradEnd,
+                                  ],
+                                ),
                               ),
-                            ),
-                            child: const Icon(
-                              Icons.arrow_upward_rounded,
-                              color: Colors.white,
-                              size: 22,
+                              child: const Icon(
+                                Icons.arrow_upward_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
                             ),
                           ),
                         ),
