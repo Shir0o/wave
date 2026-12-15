@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Shir0o/wave/compare/v1.2.1...v1.3.0) (2026-12-15)
+
+
+### Features
+
+* **privacy:** add privacy policy, encrypt logs, and data controls (closes [#57](https://github.com/Shir0o/wave/issues/57)) ([#59](https://github.com/Shir0o/wave/issues/59)) ([ca57cb4](https://github.com/Shir0o/wave/commit/ca57cb4f45b74fa7174b3d99b9e7ed72d0b07fb2))
+
 ## [1.2.1](https://github.com/Shir0o/wave/compare/v1.2.0...v1.2.1) (2026-12-15)
 
 
