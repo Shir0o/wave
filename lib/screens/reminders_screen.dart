@@ -99,15 +99,18 @@ class RemindersScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Switch(
-                      value: state.adaptiveReminders,
-                      onChanged: (val) => state.toggleAdaptiveReminders(),
-                      activeColor: Colors.white,
-                      activeTrackColor: const Color(
-                        0xFF0D94A6,
-                      ).withOpacity(0.3),
-                      inactiveThumbColor: Colors.white,
-                      inactiveTrackColor: Colors.white.withOpacity(0.3),
+                    Semantics(
+                      label: 'Adaptive reminders',
+                      child: Switch(
+                        value: state.adaptiveReminders,
+                        onChanged: (val) => state.toggleAdaptiveReminders(),
+                        activeColor: Colors.white,
+                        activeTrackColor: const Color(
+                          0xFF0D94A6,
+                        ).withOpacity(0.3),
+                        inactiveThumbColor: Colors.white,
+                        inactiveTrackColor: Colors.white.withOpacity(0.3),
+                      ),
                     ),
                   ],
                 ),
@@ -195,6 +198,7 @@ class RemindersScreen extends StatelessWidget {
                         Row(
                           children: [
                             IconButton(
+                              tooltip: 'Decrease reminder interval',
                               onPressed: () => state.decrementInterval(),
                               icon: const Icon(Icons.remove, size: 18),
                               style: IconButton.styleFrom(
@@ -218,6 +222,7 @@ class RemindersScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 10),
                             IconButton(
+                              tooltip: 'Increase reminder interval',
                               onPressed: () => state.incrementInterval(),
                               icon: const Icon(Icons.add, size: 18),
                               style: IconButton.styleFrom(
@@ -291,13 +296,16 @@ class RemindersScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        Switch(
-                          value: enabled,
-                          onChanged: (val) => state.toggleReminderRow(index),
-                          activeColor: Colors.white,
-                          activeTrackColor: theme.accent,
-                          inactiveThumbColor: Colors.white,
-                          inactiveTrackColor: theme.trackOff,
+                        Semantics(
+                          label: 'Reminder at ${row['time']}',
+                          child: Switch(
+                            value: enabled,
+                            onChanged: (val) => state.toggleReminderRow(index),
+                            activeColor: Colors.white,
+                            activeTrackColor: theme.accent,
+                            inactiveThumbColor: Colors.white,
+                            inactiveTrackColor: theme.trackOff,
+                          ),
                         ),
                       ],
                     ),

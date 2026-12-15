@@ -112,6 +112,7 @@ class OnboardingScreen extends StatelessWidget {
                         children: [
                           // Minus Button
                           IconButton(
+                            tooltip: 'Decrease daily goal',
                             onPressed: () => state.adjustOnbGoal(-8),
                             icon: const Icon(Icons.remove, size: 24),
                             style: IconButton.styleFrom(
@@ -147,6 +148,7 @@ class OnboardingScreen extends StatelessWidget {
                           const SizedBox(width: 22),
                           // Plus Button
                           IconButton(
+                            tooltip: 'Increase daily goal',
                             onPressed: () => state.adjustOnbGoal(8),
                             icon: const Icon(Icons.add, size: 24),
                             style: IconButton.styleFrom(
@@ -209,13 +211,16 @@ class OnboardingScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Switch(
-                        value: state.onbConnect,
-                        onChanged: (val) => state.toggleOnbConnect(),
-                        activeColor: Colors.white,
-                        activeTrackColor: theme.accent,
-                        inactiveThumbColor: Colors.white,
-                        inactiveTrackColor: theme.trackOff,
+                      Semantics(
+                        label: 'Sync to Health Connect',
+                        child: Switch(
+                          value: state.onbConnect,
+                          onChanged: (val) => state.toggleOnbConnect(),
+                          activeColor: Colors.white,
+                          activeTrackColor: theme.accent,
+                          inactiveThumbColor: Colors.white,
+                          inactiveTrackColor: theme.trackOff,
+                        ),
                       ),
                     ],
                   ),
