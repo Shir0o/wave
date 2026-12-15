@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -88,7 +89,7 @@ void main() {
       },
     );
 
-    testWidgets('Tapping Other Apps items toggles connection or opens dialog', (
+    testWidgets('Tapping Other Apps items shows placeholder dialog', (
       WidgetTester tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1200));
@@ -104,11 +105,135 @@ void main() {
       );
 
       final samsungHealthFinder = find.text('Samsung Health');
+      await tester.ensureVisible(samsungHealthFinder);
       expect(samsungHealthFinder, findsOneWidget);
+      expect(find.text('Not available'), findsNWidgets(3));
       await tester.tap(samsungHealthFinder);
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('Not available yet'), findsOneWidget);
+      expect(find.text('Connect'), findsNothing);
+
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('Export dialog shows JSON and copies to clipboard', (
+      WidgetTester tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      final state = AppState();
+      state.entries.clear();
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(home: SyncScreen()),
+        ),
+      );
+
+      final exportFinder = find.text('Export my data');
+      await tester.ensureVisible(exportFinder);
+      await tester.pump();
+      await tester.tap(exportFinder);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('"app": "Wave"'), findsOneWidget);
+
+      await tester.tap(find.text('Copy'));
+      await tester.pumpAndSettle();
+
+      expect(copied, contains('"schemaVersion": 1'));
+      expect(state.toastMessage, 'Data copied to clipboard');
+      expect(find.byType(AlertDialog), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('Delete all data requires confirmation and clears logs', (
+      WidgetTester tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final state = AppState();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(home: SyncScreen()),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final deleteFinder = find.text('Delete all data');
+      await tester.ensureVisible(deleteFinder);
+      await tester.pump();
+      await tester.tap(deleteFinder);
+      await tester.pumpAndSettle();
+      expect(find.text('Delete all data?'), findsOneWidget);
+
+      // Cancel keeps entries intact.
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(state.entries, isNotEmpty);
+
+      await tester.tap(deleteFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete all'));
+      await tester.pumpAndSettle();
+
+      expect(state.entries, isEmpty);
+      expect(state.toastMessage, 'All data deleted');
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('Privacy Policy tile opens the policy screen and back pops', (
+      WidgetTester tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final state = AppState();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(home: SyncScreen()),
+        ),
+      );
+
+      final privacyFinder = find.text('Privacy Policy');
+      await tester.ensureVisible(privacyFinder);
+      await tester.pump();
+      await tester.tap(privacyFinder);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Notice at Collection'), findsOneWidget);
+      expect(find.text('Privacy Policy'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('DATA & PRIVACY'), findsOneWidget);
     });
   });
 }

@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Wave reads your hydration, step, and weight data from Apple Health only when you opt in, to show your progress and adjust your daily hydration goal.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Wave writes water and caffeine entries to Apple Health only when you opt in, so your hydration stays in sync across your devices.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

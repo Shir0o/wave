@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
@@ -30,7 +32,7 @@ void main() {
         expect(state.adaptiveReminders, true);
         expect(state.reminderInterval, 90);
         expect(state.healthConnectConnected, false);
-        expect(state.lastSyncStr, '2 min ago');
+        expect(state.lastSyncStr, 'never');
         expect(state.permissions.length, 5);
         expect(state.aiText, '');
         expect(state.aiResult, isNull);
@@ -539,20 +541,146 @@ void main() {
       expect(state.hydrationInsight, isNotEmpty);
     });
 
-    test('otherApps list initialization and toggleOtherApp', () async {
+    test('otherApps are labeled as unavailable placeholders', () async {
       final state = AppState();
       await Future.delayed(const Duration(milliseconds: 50));
 
       expect(state.otherApps.length, 3);
       expect(state.otherApps[0]['name'], 'Google Fit');
+      for (final app in state.otherApps) {
+        expect(app['status'], 'Not available');
+        expect(app.containsKey('connected'), isFalse);
+      }
+    });
 
-      final initialStatus = state.otherApps[1]['connected'];
-      state.toggleOtherApp(1); // toggle Samsung Health
-
-      expect(state.otherApps[1]['connected'], !initialStatus);
+    test('entries are encrypted at rest and survive a reload', () async {
+      final state = AppState();
       await Future.delayed(const Duration(milliseconds: 50));
+      state.entries.clear();
+      state.addDrinkEntry(
+        DrinkEntry(
+          id: 'secret-1',
+          name: 'Water',
+          icon: 'water_drop',
+          oz: 16.0,
+          hydration: 16.0,
+          time: DateTime.utc(2026, 12, 15, 10),
+          source: 'Quick add',
+        ),
+      );
+      await Future.delayed(const Duration(milliseconds: 100));
+
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('otherApps'), isNotNull);
+      final stored = prefs.getString('entriesEncrypted');
+      expect(stored, isNotNull);
+      expect(stored, startsWith('v1:'));
+      expect(stored, isNot(contains('Water')));
+      expect(stored, isNot(contains('secret-1')));
+      expect(prefs.getString('entries'), isNull);
+
+      final reloaded = AppState();
+      await Future.delayed(const Duration(milliseconds: 150));
+      expect(
+        reloaded.entries.any((e) => e.id == 'secret-1' && e.name == 'Water'),
+        isTrue,
+      );
+    });
+
+    test('unreadable encrypted entries do not reseed prototype data', () async {
+      SharedPreferences.setMockInitialValues({
+        'entriesEncrypted': 'v1:not-base64:not-base64',
+      });
+
+      final state = AppState();
+      await Future.delayed(const Duration(milliseconds: 150));
+
+      expect(state.entries, isEmpty);
+    });
+
+    test('legacy plaintext entries migrate to encrypted storage', () async {
+      SharedPreferences.setMockInitialValues({
+        'entries':
+            '[{"id":"legacy-1","name":"Coffee","icon":"local_cafe","oz":12.0,"hydration":10.0,"time":"2026-07-06T10:00:00Z","source":"AI"}]',
+      });
+
+      final state = AppState();
+      await Future.delayed(const Duration(milliseconds: 150));
+
+      expect(state.entries.length, 1);
+      expect(state.entries.first.id, 'legacy-1');
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('entries'), isNull);
+      final migrated = prefs.getString('entriesEncrypted');
+      expect(migrated, isNotNull);
+      expect(migrated, startsWith('v1:'));
+      expect(migrated, isNot(contains('Coffee')));
+    });
+
+    test('exportDataJson includes settings and entries', () async {
+      final state = AppState();
+      await Future.delayed(const Duration(milliseconds: 50));
+      state.entries.clear();
+      state.addDrinkEntry(
+        DrinkEntry(
+          id: 'export-1',
+          name: 'Water',
+          icon: 'water_drop',
+          oz: 8.0,
+          hydration: 8.0,
+          time: DateTime.utc(2026, 12, 15, 9),
+          source: 'Quick add',
+        ),
+      );
+
+      final export = jsonDecode(state.exportDataJson()) as Map<String, dynamic>;
+      expect(export['app'], 'Wave');
+      expect(export['schemaVersion'], 1);
+      expect(export['settings']['unit'], 'oz');
+      expect(export['settings']['reminders'], isA<List<dynamic>>());
+      expect(export['settings']['permissions'], isA<List<dynamic>>());
+      expect(export['settings']['syncedSteps'], 0);
+      expect(export['settings']['syncedWeightLbs'], 0.0);
+      final entries = export['entries'] as List<dynamic>;
+      expect(entries.length, 1);
+      expect((entries.first as Map<String, dynamic>)['id'], 'export-1');
+    });
+
+    test('deleteAllData clears logs, settings, and encryption key', () async {
+      final state = AppState();
+      await Future.delayed(const Duration(milliseconds: 50));
+      state.addDrinkEntry(
+        DrinkEntry(
+          id: 'delete-me',
+          name: 'Water',
+          icon: 'water_drop',
+          oz: 8.0,
+          hydration: 8.0,
+          time: DateTime.now(),
+          source: 'Quick add',
+        ),
+      );
+      state.setUnit('ml');
+      state.toggleTheme();
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      await state.deleteAllData();
+
+      expect(state.entries, isEmpty);
+      expect(state.unit, 'oz');
+      expect(state.isDarkTheme, false);
+      expect(state.healthConnectConnected, false);
+      expect(state.toastMessage, 'All data deleted');
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('entries'), isNull);
+      expect(prefs.getString('entriesEncrypted'), isNotNull);
+
+      // Reloading must not resurrect the deleted data or seed mock entries.
+      final reloaded = AppState();
+      await Future.delayed(const Duration(milliseconds: 150));
+      expect(reloaded.entries, isEmpty);
+      expect(reloaded.unit, 'oz');
     });
 
     test('batch tracking, lastBatchEntries, repeatLast, and repeatOne', () async {

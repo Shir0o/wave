@@ -1,0 +1,162 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:wave/state/app_state.dart';
+import 'package:wave/theme/app_theme.dart';
+import 'package:wave/theme/wave_theme.dart';
+
+class PolicySection {
+  final String heading;
+  final String body;
+
+  const PolicySection(this.heading, this.body);
+}
+
+const List<PolicySection> privacyPolicySections = [
+  PolicySection(
+    'Notice at Collection',
+    'Wave collects the hydration and health logs you enter in the app '
+        '(drink name, volume, hydration value, caffeine estimate, timestamps, '
+        'and source), your app settings, and — only if you opt in — Health '
+        'Connect or Apple Health data such as water logs, steps, and weight. '
+        'Wave does not require an account and does not collect your name, '
+        'email, contacts, location, or advertising identifiers.',
+  ),
+  PolicySection(
+    'How we use data',
+    'Your data is used on-device to show hydration progress, history, trends, '
+        'and reminders, to run the offline Smart log parser, and to sync with '
+        'Health Connect or Apple Health when you grant permission. Wave does '
+        'not sell or share personal information and includes no advertising '
+        'or analytics SDKs.',
+  ),
+  PolicySection(
+    'Storage and retention',
+    'Hydration logs are encrypted at rest on your device with a key held in '
+        'the platform secure keystore. Android Auto Backup is disabled. Data '
+        'is kept until you delete it in Sync → Data & Privacy or uninstall '
+        'the app.',
+  ),
+  PolicySection(
+    'Your rights',
+    'California residents may request to know, access, correct, or delete '
+        'their personal information under the CCPA/CPRA and CalOPPA. You can '
+        'export or delete all locally stored data directly from Settings. We '
+        'do not sell or share personal information and do not discriminate '
+        'against users who exercise these rights. Contact the maintainer via '
+        'https://github.com/Shir0o/wave/issues for other requests.',
+  ),
+  PolicySection(
+    'Third-party integrations',
+    'The Google Fit, Samsung Health, and Fitbit cards are placeholders '
+        'labeled Not available; Wave does not send data to those services. '
+        'Health Connect and Apple Health are used only when you opt in.',
+  ),
+  PolicySection(
+    'Children and changes',
+    'Wave is not directed to children under 13 and does not knowingly collect '
+        'their personal information. Updates to this policy will appear in '
+        'this screen and in PRIVACY.md in the project repository.',
+  ),
+];
+
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = Provider.of<AppState>(context);
+    final theme = state.isDarkTheme
+        ? AppThemeColors.dark
+        : AppThemeColors.light;
+
+    return Scaffold(
+      backgroundColor: theme.bg,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 18, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Back',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(Icons.arrow_back_rounded, color: theme.text),
+                  ),
+                  Expanded(
+                    child: Text(
+                      'Privacy Policy',
+                      style: waveText(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        color: theme.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
+                children: [
+                  Text(
+                    'Notice at Collection · Effective December 15, 2026',
+                    style: waveText(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: theme.text3,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final section in privacyPolicySections) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: theme.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.shadow,
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            section.heading,
+                            style: waveText(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: theme.text,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            section.body,
+                            style: waveText(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w400,
+                              color: theme.text2,
+                              height: 1.45,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
