@@ -1,8 +1,10 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void mockPlatformChannels() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  FlutterSecureStorage.setMockInitialValues({});
 
   // Mock device_info_plus channel
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

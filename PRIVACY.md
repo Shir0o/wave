@@ -1,0 +1,84 @@
+# Wave Privacy Policy and Notice at Collection
+
+Effective date: December 15, 2026
+
+Wave is a hydration tracking app developed for iOS and Android. This policy
+explains what data Wave handles, why, how it is stored, and the choices you
+have.
+
+## Notice at Collection
+
+When you use Wave we collect the information you enter into the app:
+
+- **Hydration and health logs**: drink name, type, volume, hydration value,
+  caffeine estimate, timestamp, batch grouping, and source (for example
+  Quick add, Smart log, Repeat, or Health Connect).
+- **App settings**: daily hydration goal, unit preference, theme, reminder
+  schedule and active hours, and Health Connect permission toggles.
+- **Optional Health Connect / Apple Health data**: only when you explicitly
+  turn on Health Connect or Apple Health sync. Depending on the permissions
+  you grant, Wave reads steps, body weight, and water logs, and writes water
+  and caffeine entries.
+- **No account or contact data**: Wave does not require an account and does
+  not collect your name, email address, contacts, location, or advertising
+  identifiers.
+
+Wave does not operate a backend server for your logs, does not include
+third-party analytics or advertising SDKs, and does not sell or share your
+personal information.
+
+## How We Use Data
+
+Wave uses the data above only to:
+
+- show your hydration progress, history, trends, and streaks;
+- power the on-device Smart log parser and reminders;
+- optionally sync hydration and related health data with Health Connect or
+  Apple Health when you grant permission; and
+- personalize your daily goal if you enable activity or weight permissions.
+
+## Storage, Security, and Retention
+
+Hydration logs are stored on your device and encrypted at rest. The
+encryption key is held in the platform secure keystore (iOS Keychain or
+Android Keystore-backed storage). Android Auto Backup is disabled.
+
+We retain your data on your device until you delete it or uninstall the app.
+You can export your data or delete all locally stored data at any time from
+the **Sync → Data & Privacy** section. Deleting all data removes your logs,
+settings, and the local encryption key.
+
+Health Connect and Apple Health data is governed by the permissions you grant
+in those platforms; you can revoke access at any time in the platform
+settings.
+
+## Your Privacy Rights
+
+If you are a California resident, the California Consumer Privacy Act
+(CCPA/CPRA) and the California Online Privacy Protection Act (CalOPPA) give
+you the right to know what personal information is collected, to request
+access to it, to request deletion, to correct inaccurate information, and to
+opt out of sale or sharing. Wave does not sell or share personal information
+and does not discriminate against users who exercise these rights.
+
+You can exercise access and deletion rights directly in the app using
+**Export data** and **Delete all data**. For any other request, contact the
+maintainer through the project repository:
+https://github.com/Shir0o/wave/issues
+
+## Children's Privacy
+
+Wave is not directed to children under 13, and we do not knowingly collect
+personal information from children under 13.
+
+## Third-Party Integrations
+
+The Google Fit, Samsung Health, and Fitbit cards shown in Wave are
+placeholders and are labeled **Not available**. Wave does not currently send
+data to those services. Health Connect and Apple Health are used only when
+you explicitly opt in and grant permissions.
+
+## Changes
+
+We may update this policy as the app changes. Material changes will be
+reflected in the in-app Privacy Policy screen and this document.

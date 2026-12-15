@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wave/screens/privacy_screen.dart';
+import 'package:wave/state/app_state.dart';
+
+import 'mock_health.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  mockPlatformChannels();
+
+  testWidgets(
+    'PrivacyScreen renders policy sections and Notice at Collection',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final state = AppState();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(home: PrivacyScreen()),
+        ),
+      );
+
+      expect(find.text('Privacy Policy'), findsOneWidget);
+      expect(find.text('Notice at Collection'), findsOneWidget);
+      expect(find.text('How we use data'), findsOneWidget);
+      expect(find.textContaining('encrypted at rest'), findsOneWidget);
+      expect(find.text('Your rights'), findsOneWidget);
+      expect(find.text('Storage and retention'), findsOneWidget);
+    },
+  );
+
+  testWidgets('PrivacyScreen back button pops the route', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final state = AppState();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppState>.value(
+        value: state,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PrivacyScreen()),
+                ),
+                child: const Text('Open policy'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open policy'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PrivacyScreen), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PrivacyScreen), findsNothing);
+  });
+}

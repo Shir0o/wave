@@ -79,5 +79,30 @@ void main() {
         expect(state.healthConnectConnected, false);
       },
     );
+
+    testWidgets('Opens Privacy Policy and Notice at Collection link', (
+      WidgetTester tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final state = AppState();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(home: OnboardingScreen()),
+        ),
+      );
+
+      final linkFinder = find.text('Privacy Policy & Notice at Collection');
+      expect(linkFinder, findsOneWidget);
+      await tester.tap(linkFinder);
+      await tester.pumpAndSettle();
+      expect(find.text('Privacy Policy'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ride your\nhydration wave.'), findsOneWidget);
+    });
   });
 }

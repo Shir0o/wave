@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wave/screens/privacy_screen.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
 import 'package:wave/theme/wave_theme.dart';
@@ -198,7 +199,7 @@ class OnboardingScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Recommended',
+                              'Optional · Encrypted on-device',
                               style: waveText(
                                 fontSize: 12,
                                 color: theme.text3,
@@ -217,6 +218,27 @@ class OnboardingScreen extends StatelessWidget {
                         inactiveTrackColor: theme.trackOff,
                       ),
                     ],
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const PrivacyScreen()),
+                    ),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      foregroundColor: theme.accent2,
+                    ),
+                    child: Text(
+                      'Privacy Policy & Notice at Collection',
+                      style: waveText(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: theme.accent2,
+                      ),
+                    ),
                   ),
                 ),
                 const Spacer(),

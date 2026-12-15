@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:wave/screens/privacy_screen.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
 import 'package:wave/theme/wave_theme.dart';
@@ -253,8 +255,8 @@ class SyncScreen extends StatelessWidget {
                 separatorBuilder: (context, index) => const SizedBox(height: 8),
                 itemBuilder: (context, index) {
                   final app = state.otherApps[index];
-                  final bool isConnected = app['connected'] == true;
-                  final statusText = isConnected ? 'Connected' : 'Connect';
+                  final statusText =
+                      app['status'] as String? ?? 'Not available';
 
                   return Container(
                     decoration: BoxDecoration(
@@ -271,8 +273,7 @@ class SyncScreen extends StatelessWidget {
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
-                        onTap: () =>
-                            _showOtherAppDialog(context, state, theme, index),
+                        onTap: () => _showOtherAppDialog(context, theme, index),
                         borderRadius: BorderRadius.circular(18),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -295,7 +296,7 @@ class SyncScreen extends StatelessWidget {
                                 style: waveText(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: theme.accent2,
+                                  color: theme.text3,
                                 ),
                               ),
                             ],
@@ -305,6 +306,46 @@ class SyncScreen extends StatelessWidget {
                     ),
                   );
                 },
+              ),
+              const SizedBox(height: 20),
+              // Data & Privacy header
+              Text(
+                'DATA & PRIVACY',
+                style: waveText(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: theme.text3,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _buildDataTile(
+                context,
+                theme: theme,
+                icon: Icons.download_rounded,
+                title: 'Export my data',
+                subtitle: 'Download a JSON copy of your logs and settings',
+                onTap: () => _showExportDialog(context, state, theme),
+              ),
+              const SizedBox(height: 8),
+              _buildDataTile(
+                context,
+                theme: theme,
+                icon: Icons.delete_forever_rounded,
+                title: 'Delete all data',
+                subtitle: 'Erase all logs, settings, and encryption key',
+                onTap: () => _confirmDeleteAll(context, state, theme),
+              ),
+              const SizedBox(height: 8),
+              _buildDataTile(
+                context,
+                theme: theme,
+                icon: Icons.privacy_tip_rounded,
+                title: 'Privacy Policy',
+                subtitle: 'Privacy Policy and Notice at Collection',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PrivacyScreen()),
+                ),
               ),
               const SizedBox(height: 16),
               // Replay setup button
@@ -339,14 +380,179 @@ class SyncScreen extends StatelessWidget {
     );
   }
 
-  void _showOtherAppDialog(
+  Widget _buildDataTile(
+    BuildContext context, {
+    required AppThemeColors theme,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: theme.shadow,
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Icon(icon, color: theme.accent, size: 22),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: waveText(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: theme.text,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        subtitle,
+                        style: waveText(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: theme.text3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: theme.text3, size: 22),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showExportDialog(
     BuildContext context,
     AppState state,
     AppThemeColors theme,
+  ) async {
+    final json = state.exportDataJson();
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: theme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: Text(
+            'Export my data',
+            style: waveText(fontWeight: FontWeight.w600, color: theme.text),
+          ),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: 260,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                json,
+                style: waveText(fontSize: 12, color: theme.text2),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text('Close', style: waveText(color: theme.text3)),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: json));
+                if (!dialogContext.mounted) return;
+                Navigator.of(dialogContext).pop();
+                state.showToast('Data copied to clipboard');
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.accentDeep,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: Text('Copy', style: waveText(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _confirmDeleteAll(
+    BuildContext context,
+    AppState state,
+    AppThemeColors theme,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: theme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: Text(
+            'Delete all data?',
+            style: waveText(fontWeight: FontWeight.w600, color: theme.text),
+          ),
+          content: Text(
+            'This permanently removes all hydration logs, settings, reminders, '
+            'and the local encryption key from this device. This cannot be '
+            'undone.',
+            style: waveText(color: theme.text2, fontSize: 14),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text('Cancel', style: waveText(color: theme.text3)),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.accentDeep,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: Text('Delete all', style: waveText(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed == true) {
+      await state.deleteAllData();
+    }
+  }
+
+  void _showOtherAppDialog(
+    BuildContext context,
+    AppThemeColors theme,
     int index,
   ) {
+    final state = Provider.of<AppState>(context, listen: false);
     final app = state.otherApps[index];
-    final bool isConnected = app['connected'] == true;
+    final name = app['name'] as String;
     showDialog(
       context: context,
       builder: (context) {
@@ -356,35 +562,18 @@ class SyncScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
           ),
           title: Text(
-            app['name'] as String,
+            name,
             style: waveText(fontWeight: FontWeight.w600, color: theme.text),
           ),
           content: Text(
-            isConnected
-                ? 'Disconnect ${app['name']} from Wave?'
-                : 'Connect ${app['name']} to sync your hydration data automatically.',
+            'Not available yet. $name sync is not implemented in this '
+            'version — this card is a placeholder only.',
             style: waveText(color: theme.text2, fontSize: 14),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text('Cancel', style: waveText(color: theme.text3)),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                state.toggleOtherApp(index);
-                Navigator.of(context).pop();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.accentDeep,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: Text(
-                isConnected ? 'Disconnect' : 'Connect',
-                style: waveText(color: Colors.white),
-              ),
+              child: Text('Close', style: waveText(color: theme.text3)),
             ),
           ],
         );

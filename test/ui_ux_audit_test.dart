@@ -408,23 +408,24 @@ void main() {
         expect(state.lastSyncStr, 'just now');
         await _pumpFrames(tester, const Duration(milliseconds: 2100));
 
-        // 16 - Other-app connection dialog.
+        // 16 - Other-app placeholder dialog (no fake connect state).
         final otherAppFinder = find.text('Google Fit');
         await tester.ensureVisible(otherAppFinder);
         await tester.pump();
         await tester.tap(otherAppFinder);
         await audit.step('16_google_fit_dialog');
         expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.textContaining('Not available yet'), findsOneWidget);
 
-        // 17 - Confirm connect from that dialog.
+        // 17 - Close placeholder dialog and confirm status stays unavailable.
         await tester.tap(
           find.descendant(
             of: find.byType(AlertDialog),
-            matching: find.text('Connect'),
+            matching: find.text('Close'),
           ),
         );
-        await audit.step('17_google_fit_connected');
-        expect(state.otherApps.first['connected'], isTrue);
+        await audit.step('17_google_fit_closed');
+        expect(state.otherApps.first['status'], 'Not available');
 
         // 18 - Replay setup opens onboarding.
         final replayFinder = find.descendant(

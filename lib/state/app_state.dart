@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:health/health.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
+import 'package:wave/security/local_encryption.dart';
 import 'package:wave/utils/hydration_parser.dart';
 
 class AppState extends ChangeNotifier {
+  final LocalEncryption _encryption;
+
   String _currentScreen = 'home';
   double _goalOz = 100.0;
   bool _isDarkTheme = false;
@@ -32,13 +35,15 @@ class AppState extends ChangeNotifier {
 
   // Health Connect & Other Apps settings
   bool _healthConnectConnected = false;
-  String _lastSyncStr = '2 min ago';
-  List<Map<String, dynamic>> _otherApps = [
-    {'name': 'Google Fit', 'connected': false, 'status': 'Not connected'},
-    {'name': 'Samsung Health', 'connected': false, 'status': 'Connect'},
-    {'name': 'Fitbit', 'connected': false, 'status': 'Connect'},
+  String _lastSyncStr = 'never';
+  // Partner integrations are placeholders until a live SDK is shipped.
+  final List<Map<String, dynamic>> _otherApps = [
+    {'name': 'Google Fit', 'status': 'Not available'},
+    {'name': 'Samsung Health', 'status': 'Not available'},
+    {'name': 'Fitbit', 'status': 'Not available'},
   ];
-  List<Map<String, dynamic>> _permissions = [
+  List<Map<String, dynamic>> _permissions = _defaultPermissions();
+  static List<Map<String, dynamic>> _defaultPermissions() => [
     {
       'label': 'Read hydration',
       'desc': 'Pull water logged in other apps',
@@ -120,7 +125,8 @@ class AppState extends ChangeNotifier {
   String? get toastMessage => _toastMessage;
 
   // Constructor loads persisted settings
-  AppState() {
+  AppState({LocalEncryption? encryption})
+    : _encryption = encryption ?? LocalEncryption() {
     _loadFromPrefs().then((_) {
       _initHealth();
     });
@@ -149,21 +155,29 @@ class AppState extends ChangeNotifier {
       _reminderInterval = prefs.getInt('reminderInterval') ?? 90;
       _healthConnectConnected =
           prefs.getBool('healthConnectConnected') ?? false;
-      _syncedSteps = prefs.getInt('syncedSteps') ?? 0;
-      _syncedWeightLbs = prefs.getDouble('syncedWeightLbs') ?? 0.0;
+      // Health Connect metrics are refreshed on launch instead of persisted.
+      await prefs.remove('syncedSteps');
+      await prefs.remove('syncedWeightLbs');
 
-      final otherAppsJson = prefs.getString('otherApps');
-      if (otherAppsJson != null) {
-        final List<dynamic> decoded = jsonDecode(otherAppsJson);
-        _otherApps = decoded.map((o) => Map<String, dynamic>.from(o)).toList();
+      // Load entries from encrypted storage, migrating legacy plaintext data.
+      final encryptedEntries = prefs.getString('entriesEncrypted');
+      final hadEncrypted = encryptedEntries != null;
+      String? entriesJson;
+      if (encryptedEntries != null) {
+        entriesJson = await _encryption.decrypt(encryptedEntries);
       }
-
-      // Load entries
-      final entriesJson = prefs.getString('entries');
+      if (entriesJson == null && !hadEncrypted) {
+        entriesJson = prefs.getString('entries');
+        if (entriesJson != null) {
+          final migrated = await _encryption.encrypt(entriesJson);
+          await prefs.setString('entriesEncrypted', migrated);
+          await prefs.remove('entries');
+        }
+      }
       if (entriesJson != null) {
         final List<dynamic> decoded = jsonDecode(entriesJson);
         _entries = decoded.map((e) => DrinkEntry.fromJson(e)).toList();
-      } else {
+      } else if (!hadEncrypted) {
         // Mock default entries for prototype if empty
         final today = DateTime.now();
         _entries = [
@@ -268,12 +282,16 @@ class AppState extends ChangeNotifier {
       await prefs.setString('sleepTime', _sleepTime);
       await prefs.setInt('reminderInterval', _reminderInterval);
       await prefs.setBool('healthConnectConnected', _healthConnectConnected);
-      await prefs.setInt('syncedSteps', _syncedSteps);
-      await prefs.setDouble('syncedWeightLbs', _syncedWeightLbs);
-      await prefs.setString('otherApps', jsonEncode(_otherApps));
+      await prefs.remove('syncedSteps');
+      await prefs.remove('syncedWeightLbs');
+      await prefs.remove('otherApps');
 
       final entriesJson = jsonEncode(_entries.map((e) => e.toJson()).toList());
-      await prefs.setString('entries', entriesJson);
+      await prefs.setString(
+        'entriesEncrypted',
+        await _encryption.encrypt(entriesJson),
+      );
+      await prefs.remove('entries');
 
       final remindersJson = jsonEncode(_reminders);
       await prefs.setString('reminders', remindersJson);
@@ -300,12 +318,66 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Other Apps toggle
-  void toggleOtherApp(int index) {
-    final bool curr = _otherApps[index]['connected'] == true;
-    _otherApps[index]['connected'] = !curr;
-    _otherApps[index]['status'] = !curr ? 'Connected' : 'Connect';
-    _saveToPrefs();
+  // Data rights: user-initiated export of locally stored data.
+  Map<String, dynamic> exportData() => {
+    'app': 'Wave',
+    'schemaVersion': 1,
+    'exportedAt': DateTime.now().toUtc().toIso8601String(),
+    'settings': {
+      'goalOz': _goalOz,
+      'unit': _unit,
+      'isDarkTheme': _isDarkTheme,
+      'adaptiveReminders': _adaptiveReminders,
+      'wakeTime': _wakeTime,
+      'sleepTime': _sleepTime,
+      'reminderInterval': _reminderInterval,
+      'healthConnectConnected': _healthConnectConnected,
+      'reminders': _reminders,
+      'permissions': _permissions,
+      'syncedSteps': _syncedSteps,
+      'syncedWeightLbs': _syncedWeightLbs,
+    },
+    'entries': _entries.map((e) => e.toJson()).toList(),
+  };
+
+  String exportDataJson() =>
+      const JsonEncoder.withIndent('  ').convert(exportData());
+
+  /// Deletes all locally stored logs, settings, and the encryption key.
+  Future<void> deleteAllData() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    await _encryption.deleteKey();
+
+    _entries = [];
+    _goalOz = 100.0;
+    _isDarkTheme = false;
+    _unit = 'oz';
+    _adaptiveReminders = true;
+    _wakeTime = '7:00 AM';
+    _sleepTime = '10:30 PM';
+    _reminderInterval = 90;
+    _reminders = [
+      {'time': '8:00 AM', 'enabled': true},
+      {'time': '9:30 AM', 'enabled': true},
+      {'time': '11:00 AM', 'enabled': true},
+      {'time': '1:00 PM', 'enabled': true},
+      {'time': '3:00 PM', 'enabled': false},
+      {'time': '5:30 PM', 'enabled': true},
+      {'time': '7:30 PM', 'enabled': true},
+    ];
+    _healthConnectConnected = false;
+    _lastSyncStr = 'never';
+    _permissions = _defaultPermissions();
+    _syncedSteps = 0;
+    _syncedWeightLbs = 0.0;
+    _aiText = '';
+    _aiResult = null;
+
+    // Persist the empty log with a fresh key so a relaunch does not seed
+    // prototype entries or resurrect deleted data.
+    await _saveToPrefs();
+    showToast('All data deleted');
     notifyListeners();
   }
 
