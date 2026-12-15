@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/Shir0o/wave/compare/v1.3.0...v1.3.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **a11y:** label icon buttons and tappable widgets for screen readers ([#61](https://github.com/Shir0o/wave/issues/61)) ([22311fa](https://github.com/Shir0o/wave/commit/22311fa711c4b87c8a1662c97cd91674593d03ec))
+
 ## [1.3.0](https://github.com/Shir0o/wave/compare/v1.2.1...v1.3.0) (2026-12-15)
 
 
