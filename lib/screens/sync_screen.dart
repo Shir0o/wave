@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
+import 'package:wave/theme/wave_theme.dart';
 
 class SyncScreen extends StatelessWidget {
   const SyncScreen({super.key});
@@ -33,7 +33,7 @@ class SyncScreen extends StatelessWidget {
               // Header
               Text(
                 'Health Connect',
-                style: GoogleFonts.fredoka(
+                style: waveText(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
                   color: theme.text,
@@ -87,7 +87,7 @@ class SyncScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     'Health Connect',
-                                    style: GoogleFonts.fredoka(
+                                    style: waveText(
                                       fontSize: 17,
                                       fontWeight: FontWeight.w600,
                                       color: Colors.white,
@@ -95,7 +95,7 @@ class SyncScreen extends StatelessWidget {
                                   ),
                                   Text(
                                     connLabel,
-                                    style: GoogleFonts.fredoka(
+                                    style: waveText(
                                       fontSize: 13,
                                       color: Colors.white.withOpacity(0.95),
                                       fontWeight: FontWeight.w400,
@@ -123,7 +123,7 @@ class SyncScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Last sync · ${state.lastSyncStr}',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 13,
                               color: Colors.white.withOpacity(0.95),
                               fontWeight: FontWeight.w400,
@@ -160,7 +160,7 @@ class SyncScreen extends StatelessWidget {
               // Permissions Title
               Text(
                 'PERMISSIONS',
-                style: GoogleFonts.fredoka(
+                style: waveText(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: theme.text3,
@@ -201,7 +201,7 @@ class SyncScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   perm['label'],
-                                  style: GoogleFonts.fredoka(
+                                  style: waveText(
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w600,
                                     color: theme.text,
@@ -210,7 +210,7 @@ class SyncScreen extends StatelessWidget {
                                 const SizedBox(height: 1),
                                 Text(
                                   perm['desc'],
-                                  style: GoogleFonts.fredoka(
+                                  style: waveText(
                                     fontSize: 12,
                                     color: theme.text3,
                                     fontWeight: FontWeight.w400,
@@ -237,7 +237,7 @@ class SyncScreen extends StatelessWidget {
               // Other Apps header
               Text(
                 'OTHER APPS',
-                style: GoogleFonts.fredoka(
+                style: waveText(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: theme.text3,
@@ -284,7 +284,7 @@ class SyncScreen extends StatelessWidget {
                             children: [
                               Text(
                                 app['name'] as String,
-                                style: GoogleFonts.fredoka(
+                                style: waveText(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: theme.text,
@@ -292,7 +292,7 @@ class SyncScreen extends StatelessWidget {
                               ),
                               Text(
                                 statusText,
-                                style: GoogleFonts.fredoka(
+                                style: waveText(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: theme.accent2,
@@ -357,24 +357,18 @@ class SyncScreen extends StatelessWidget {
           ),
           title: Text(
             app['name'] as String,
-            style: GoogleFonts.fredoka(
-              fontWeight: FontWeight.w600,
-              color: theme.text,
-            ),
+            style: waveText(fontWeight: FontWeight.w600, color: theme.text),
           ),
           content: Text(
             isConnected
                 ? 'Disconnect ${app['name']} from Wave?'
                 : 'Connect ${app['name']} to sync your hydration data automatically.',
-            style: GoogleFonts.fredoka(color: theme.text2, fontSize: 14),
+            style: waveText(color: theme.text2, fontSize: 14),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                'Cancel',
-                style: GoogleFonts.fredoka(color: theme.text3),
-              ),
+              child: Text('Cancel', style: waveText(color: theme.text3)),
             ),
             ElevatedButton(
               onPressed: () {
@@ -389,7 +383,7 @@ class SyncScreen extends StatelessWidget {
               ),
               child: Text(
                 isConnected ? 'Disconnect' : 'Connect',
-                style: GoogleFonts.fredoka(color: Colors.white),
+                style: waveText(color: Colors.white),
               ),
             ),
           ],

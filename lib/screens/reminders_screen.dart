@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
+import 'package:wave/theme/wave_theme.dart';
 
 class RemindersScreen extends StatelessWidget {
   const RemindersScreen({super.key});
@@ -32,7 +32,7 @@ class RemindersScreen extends StatelessWidget {
               // Header
               Text(
                 'Reminders',
-                style: GoogleFonts.fredoka(
+                style: waveText(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
                   color: theme.text,
@@ -40,7 +40,7 @@ class RemindersScreen extends StatelessWidget {
               ),
               Text(
                 'Next splash at $nextReminderStr',
-                style: GoogleFonts.fredoka(
+                style: waveText(
                   fontSize: 14,
                   color: theme.text2,
                   fontWeight: FontWeight.w500,
@@ -80,7 +80,7 @@ class RemindersScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Adaptive reminders',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
@@ -89,7 +89,7 @@ class RemindersScreen extends StatelessWidget {
                           const SizedBox(height: 3),
                           Text(
                             'AI times each nudge around your intake, sleep window & activity.',
-                            style: GoogleFonts.fredoka(
+                            style: waveText(
                               fontSize: 12.5,
                               color: Colors.white.withOpacity(0.95),
                               fontWeight: FontWeight.w400,
@@ -149,7 +149,7 @@ class RemindersScreen extends StatelessWidget {
                                 const SizedBox(width: 10),
                                 Text(
                                   'Active hours',
-                                  style: GoogleFonts.fredoka(
+                                  style: waveText(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
                                     color: theme.text,
@@ -159,7 +159,7 @@ class RemindersScreen extends StatelessWidget {
                             ),
                             Text(
                               '${state.wakeTime} – ${state.sleepTime}',
-                              style: GoogleFonts.fredoka(
+                              style: waveText(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: theme.text,
@@ -184,7 +184,7 @@ class RemindersScreen extends StatelessWidget {
                             const SizedBox(width: 10),
                             Text(
                               'Every',
-                              style: GoogleFonts.fredoka(
+                              style: waveText(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                                 color: theme.text,
@@ -209,7 +209,7 @@ class RemindersScreen extends StatelessWidget {
                               alignment: Alignment.center,
                               child: Text(
                                 '${state.reminderInterval} min',
-                                style: GoogleFonts.fredoka(
+                                style: waveText(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: theme.text,
@@ -237,7 +237,7 @@ class RemindersScreen extends StatelessWidget {
               // Scheduled Times header
               Text(
                 'SCHEDULED TIMES',
-                style: GoogleFonts.fredoka(
+                style: waveText(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: theme.text3,
@@ -283,7 +283,7 @@ class RemindersScreen extends StatelessWidget {
                             const SizedBox(width: 12),
                             Text(
                               row['time'],
-                              style: GoogleFonts.fredoka(
+                              style: waveText(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                                 color: enabled ? theme.text : theme.text3,
@@ -327,22 +327,16 @@ class RemindersScreen extends StatelessWidget {
           ),
           title: Text(
             'Active Hours',
-            style: GoogleFonts.fredoka(
-              fontWeight: FontWeight.w600,
-              color: theme.text,
-            ),
+            style: waveText(fontWeight: FontWeight.w600, color: theme.text),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                title: Text(
-                  'Wake Time',
-                  style: GoogleFonts.fredoka(color: theme.text),
-                ),
+                title: Text('Wake Time', style: waveText(color: theme.text)),
                 trailing: Text(
                   state.wakeTime,
-                  style: GoogleFonts.fredoka(
+                  style: waveText(
                     color: theme.accent2,
                     fontWeight: FontWeight.w600,
                   ),
@@ -359,13 +353,10 @@ class RemindersScreen extends StatelessWidget {
                 },
               ),
               ListTile(
-                title: Text(
-                  'Sleep Time',
-                  style: GoogleFonts.fredoka(color: theme.text),
-                ),
+                title: Text('Sleep Time', style: waveText(color: theme.text)),
                 trailing: Text(
                   state.sleepTime,
-                  style: GoogleFonts.fredoka(
+                  style: waveText(
                     color: theme.accent2,
                     fontWeight: FontWeight.w600,
                   ),
@@ -386,10 +377,7 @@ class RemindersScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                'Done',
-                style: GoogleFonts.fredoka(color: theme.accent2),
-              ),
+              child: Text('Done', style: waveText(color: theme.accent2)),
             ),
           ],
         );

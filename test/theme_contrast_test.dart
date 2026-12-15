@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:wave/theme/app_theme.dart';
 import 'package:wave/theme/wave_theme.dart';
 
@@ -21,7 +20,6 @@ Color _blend(Color ink, Color background, double coverage) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = false;
 
   group('light-mode ink tokens', () {
     test('secondary and tertiary text clear 6:1 nominally', () {
@@ -139,9 +137,7 @@ void main() {
     });
 
     test('time picker Cancel/OK labels use a loaded Fredoka bold face', () {
-      final boldFamily = GoogleFonts.fredoka(
-        fontWeight: FontWeight.w700,
-      ).fontFamily;
+      const boldFamily = 'Fredoka';
 
       for (final (name, theme) in [
         ('light', buildWaveTheme(AppThemeColors.light, Brightness.light)),

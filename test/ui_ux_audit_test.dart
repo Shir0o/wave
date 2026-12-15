@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/main.dart';
@@ -23,18 +22,8 @@ void main() {
   mockPlatformChannels();
 
   setUpAll(() async {
-    // google_fonts fetches a font per weight at runtime, which a widget test
-    // can never satisfy. Disabling fetching keeps the suite off the network;
-    // the metric-matched families registered below still render every label.
-    GoogleFonts.config.allowRuntimeFetching = false;
-    // Resolve the bundled Fredoka faces before registering the metric-matched
-    // audit faces so widget builds use the deterministic audit fonts below.
-    GoogleFonts.fredoka();
-    GoogleFonts.fredoka(fontWeight: FontWeight.w400);
-    GoogleFonts.fredoka(fontWeight: FontWeight.w500);
-    GoogleFonts.fredoka(fontWeight: FontWeight.w600);
-    GoogleFonts.fredoka(fontWeight: FontWeight.w700);
-    await GoogleFonts.pendingFonts();
+    // Register metric-matched families so widget builds use deterministic
+    // audit fonts for every label.
     await _loadAuditFonts();
   });
 
@@ -596,29 +585,20 @@ class _ClickThroughAudit {
   }
 }
 
-/// Registers the Flutter SDK's Roboto font under the Google Fonts family names
-/// used by the app. Widget tests cannot fetch Google Fonts, and the built-in
-/// test font is far wider than Fredoka, which would report overflows that only
-/// exist in the test environment. Best effort: if the SDK fonts are missing the
-/// audit still runs with the default test font.
+/// Registers the Flutter SDK's Roboto font under Wave's Fredoka family name.
+/// Widget tests use the built-in test font otherwise, which is far wider than
+/// Fredoka and reports overflows that only exist in the test environment.
+/// Fredoka SemiBold has thick rounded strokes that sit closer to Roboto Bold
+/// than to Roboto Medium, so the audit measures glyph cores rather than
+/// antialiased fringes. Best effort: if the SDK fonts are missing the audit
+/// still runs with the default test font.
 Future<void> _loadAuditFonts() async {
   final fontDir = _materialFontsDirectory();
   if (fontDir == null) {
     return;
   }
 
-  const families = {
-    'Fredoka': 'Roboto-Regular.ttf',
-    // Google Fonts names each weight-specific family after its variant:
-    // w400 -> "Fredoka_regular", w500 -> "Fredoka_500", w600 -> "Fredoka_600".
-    'Fredoka_regular': 'Roboto-Regular.ttf',
-    'Fredoka_500': 'Roboto-Medium.ttf',
-    // Fredoka SemiBold has thick rounded strokes that sit closer to Roboto Bold
-    // than to Roboto Medium, so the audit measures glyph cores rather than
-    // medium-weight antialiased fringes.
-    'Fredoka_600': 'Roboto-Bold.ttf',
-    'Fredoka_700': 'Roboto-Bold.ttf',
-  };
+  const families = {'Fredoka': 'Roboto-Bold.ttf'};
 
   for (final entry in families.entries) {
     final file = File('${fontDir.path}/${entry.value}');

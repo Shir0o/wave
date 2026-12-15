@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/screens/onboarding_screen.dart';
@@ -13,16 +12,6 @@ void main() {
   mockPlatformChannels();
 
   group('OnboardingScreen Widget Tests', () {
-    setUpAll(() async {
-      GoogleFonts.config.allowRuntimeFetching = false;
-      GoogleFonts.fredoka();
-      GoogleFonts.fredoka(fontWeight: FontWeight.w400);
-      GoogleFonts.fredoka(fontWeight: FontWeight.w500);
-      GoogleFonts.fredoka(fontWeight: FontWeight.w600);
-      GoogleFonts.fredoka(fontWeight: FontWeight.w700);
-      await GoogleFonts.pendingFonts();
-    });
-
     setUp(() {
       SharedPreferences.setMockInitialValues({});
     });
