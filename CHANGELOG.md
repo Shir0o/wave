@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/Shir0o/wave/compare/v1.2.0...v1.2.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **privacy:** opt-in health connect, bundle Fredoka fonts, redact logs ([#56](https://github.com/Shir0o/wave/issues/56)) ([fc9dc18](https://github.com/Shir0o/wave/commit/fc9dc18e0bc4a761e42ba1134f4ecb7ccc37d353))
+
 ## [1.2.0](https://github.com/Shir0o/wave/compare/v1.1.9...v1.2.0) (2026-12-12)
 
 
