@@ -13,6 +13,7 @@ import 'package:wave/theme/wave_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
   runApp(
     ChangeNotifierProvider(create: (_) => AppState(), child: const WaveApp()),
   );

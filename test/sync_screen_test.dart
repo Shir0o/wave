@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/screens/sync_screen.dart';
 import 'package:wave/state/app_state.dart';
+
 import 'mock_health.dart';
 
 void main() {
@@ -11,6 +13,16 @@ void main() {
   mockPlatformChannels();
 
   group('SyncScreen Widget Tests', () {
+    setUpAll(() async {
+      GoogleFonts.config.allowRuntimeFetching = false;
+      GoogleFonts.fredoka();
+      GoogleFonts.fredoka(fontWeight: FontWeight.w400);
+      GoogleFonts.fredoka(fontWeight: FontWeight.w500);
+      GoogleFonts.fredoka(fontWeight: FontWeight.w600);
+      GoogleFonts.fredoka(fontWeight: FontWeight.w700);
+      await GoogleFonts.pendingFonts();
+    });
+
     setUp(() {
       SharedPreferences.setMockInitialValues({});
     });
@@ -36,8 +48,8 @@ void main() {
         expect(find.text('OTHER APPS'), findsOneWidget);
         expect(find.text('Replay setup'), findsOneWidget);
 
-        // Verify connection card status is Connected initially
-        expect(find.text('Connected & syncing'), findsOneWidget);
+        // Verify connection card status is Not connected initially (opt-in)
+        expect(find.text('Not connected'), findsOneWidget);
 
         // Find connection switch
         final switches = find.byType(Switch);
@@ -46,7 +58,13 @@ void main() {
           findsAtLeastNWidgets(6),
         ); // 1 for HC, 5 for permissions
 
-        // Tap the first switch (Health Connect connection)
+        // Tap the first switch (Health Connect connection) to opt in
+        await tester.tap(switches.first);
+        await tester.pump();
+        expect(state.healthConnectConnected, true);
+        expect(find.text('Connected & syncing'), findsOneWidget);
+
+        // Disconnect
         await tester.tap(switches.first);
         await tester.pump();
         expect(state.healthConnectConnected, false);

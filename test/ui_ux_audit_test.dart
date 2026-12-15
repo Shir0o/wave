@@ -15,6 +15,7 @@ import 'package:wave/screens/smart_log_screen.dart';
 import 'package:wave/screens/sync_screen.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
+
 import 'mock_health.dart';
 
 void main() {
@@ -26,6 +27,14 @@ void main() {
     // can never satisfy. Disabling fetching keeps the suite off the network;
     // the metric-matched families registered below still render every label.
     GoogleFonts.config.allowRuntimeFetching = false;
+    // Resolve the bundled Fredoka faces before registering the metric-matched
+    // audit faces so widget builds use the deterministic audit fonts below.
+    GoogleFonts.fredoka();
+    GoogleFonts.fredoka(fontWeight: FontWeight.w400);
+    GoogleFonts.fredoka(fontWeight: FontWeight.w500);
+    GoogleFonts.fredoka(fontWeight: FontWeight.w600);
+    GoogleFonts.fredoka(fontWeight: FontWeight.w700);
+    await GoogleFonts.pendingFonts();
     await _loadAuditFonts();
   });
 
@@ -389,7 +398,17 @@ void main() {
         expect(state.currentScreen, 'sync');
         expect(find.text('PERMISSIONS'), findsOneWidget);
 
-        // 15 - Manual sync action.
+        // 15 - Opt in to Health Connect, then run a manual sync.
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(SyncScreen),
+                matching: find.byType(Switch),
+              )
+              .first,
+        );
+        await _pumpFrames(tester, const Duration(milliseconds: 400));
+        expect(state.healthConnectConnected, isTrue);
         await tester.tap(
           find.descendant(
             of: find.byType(SyncScreen),
@@ -408,15 +427,15 @@ void main() {
         await audit.step('16_google_fit_dialog');
         expect(find.byType(AlertDialog), findsOneWidget);
 
-        // 17 - Confirm disconnect from that dialog.
+        // 17 - Confirm connect from that dialog.
         await tester.tap(
           find.descendant(
             of: find.byType(AlertDialog),
-            matching: find.text('Disconnect'),
+            matching: find.text('Connect'),
           ),
         );
-        await audit.step('17_google_fit_disconnected');
-        expect(state.otherApps.first['connected'], isFalse);
+        await audit.step('17_google_fit_connected');
+        expect(state.otherApps.first['connected'], isTrue);
 
         // 18 - Replay setup opens onboarding.
         final replayFinder = find.descendant(

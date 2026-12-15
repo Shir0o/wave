@@ -51,7 +51,7 @@ ThemeData buildWaveTheme(AppThemeColors colors, Brightness brightness) {
     colorScheme: scheme,
     scaffoldBackgroundColor: colors.bg,
     useMaterial3: true,
-    fontFamily: GoogleFonts.fredoka().fontFamily,
+    fontFamily: 'Fredoka',
     // Keep dialogs on the exact surface token the contrast audit measures.
     dialogTheme: const DialogThemeData(surfaceTintColor: Colors.transparent),
     timePickerTheme: TimePickerThemeData(
