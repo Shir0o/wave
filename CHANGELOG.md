@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/Shir0o/wave/compare/v1.3.1...v1.3.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **privacy:** harden local data handling and align disclosures ([#64](https://github.com/Shir0o/wave/issues/64)) ([189ba55](https://github.com/Shir0o/wave/commit/189ba5518f3a0fda2f6a4d726c88e68e103ca0f3))
+
 ## [1.3.1](https://github.com/Shir0o/wave/compare/v1.3.0...v1.3.1) (2026-12-15)
 
 
