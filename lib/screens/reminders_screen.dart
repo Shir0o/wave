@@ -39,11 +39,22 @@ class RemindersScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                'Next splash at $nextReminderStr',
+                'Next scheduled time: $nextReminderStr',
                 style: waveText(
                   fontSize: 14,
                   color: theme.text2,
                   fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Notifications are not sent in this version — these settings '
+                'save your reminder schedule for future alerts.',
+                style: waveText(
+                  fontSize: 12.5,
+                  color: theme.text3,
+                  fontWeight: FontWeight.w500,
+                  height: 1.4,
                 ),
               ),
               const SizedBox(height: 18),
@@ -88,7 +99,8 @@ class RemindersScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'AI times each nudge around your intake, sleep window & activity.',
+                            'Uses your active hours and interval to save a '
+                            'hydration reminder schedule.',
                             style: waveText(
                               fontSize: 12.5,
                               color: Colors.white.withOpacity(0.95),

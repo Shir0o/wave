@@ -164,28 +164,7 @@ void main() {
       expect(find.text("Here's what I got"), findsOneWidget);
     });
 
-    testWidgets(
-      'triggering mic voice simulation shows listening animation then sets result',
-      (WidgetTester tester) async {
-        final state = AppState();
-        await tester.pump(const Duration(milliseconds: 100));
-
-        await tester.pumpWidget(createSmartLogScreen(state));
-        await tester.pump(const Duration(milliseconds: 100));
-
-        final micBtn = find.byIcon(Icons.mic_rounded);
-        expect(micBtn, findsOneWidget);
-        await tester.tap(micBtn);
-        await tester.pump(const Duration(milliseconds: 200));
-
-        expect(find.text('Listening...'), findsOneWidget);
-
-        await tester.pump(const Duration(milliseconds: 1200));
-        expect(state.aiText, 'two glasses of water and a cold brew');
-      },
-    );
-
-    testWidgets('triggering photo scan sets random photo sample', (
+    testWidgets('does not render simulated voice or photo controls', (
       WidgetTester tester,
     ) async {
       final state = AppState();
@@ -194,12 +173,8 @@ void main() {
       await tester.pumpWidget(createSmartLogScreen(state));
       await tester.pump(const Duration(milliseconds: 100));
 
-      final photoBtn = find.byIcon(Icons.photo_camera_rounded);
-      expect(photoBtn, findsOneWidget);
-      await tester.tap(photoBtn);
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(state.aiText, isNotEmpty);
+      expect(find.byIcon(Icons.mic_rounded), findsNothing);
+      expect(find.byIcon(Icons.photo_camera_rounded), findsNothing);
     });
 
     testWidgets(

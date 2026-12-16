@@ -8,8 +8,8 @@ Watch your hydration level rise in real time with beautiful, soothing wave anima
 🤖 Smart Natural-Language Logging
 Log drinks quickly by typing naturally (e.g., "two glasses of water and an iced coffee"). Wave automatically parses drink types, volumes (ml, oz, cups), and applies hydration coefficients.
 
-🔔 Adaptive Reminders
-Smart notifications tailored to your sleep and wake schedule ensure you stay consistently hydrated throughout the day without unnecessary interruptions.
+🔔 Reminder Schedule
+Set active hours and reminder times in the app to save your hydration routine (system notifications are not sent in this version).
 
 📊 Insights & Trends
 Track weekly averages, daily streaks, and intake history to see how your habits improve over time.

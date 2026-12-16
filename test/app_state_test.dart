@@ -1,8 +1,12 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:encrypt/encrypt.dart' as enc;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
+import 'package:wave/security/local_encryption.dart';
 import 'package:wave/state/app_state.dart';
 
 import 'mock_health.dart';
@@ -28,7 +32,7 @@ void main() {
         expect(state.goalOz, 100.0);
         expect(state.isDarkTheme, false);
         expect(state.unit, 'oz');
-        expect(state.entries.length, 7); // mock default entries
+        expect(state.entries, isEmpty); // fresh installs start empty
         expect(state.adaptiveReminders, true);
         expect(state.reminderInterval, 90);
         expect(state.healthConnectConnected, false);
@@ -36,10 +40,10 @@ void main() {
         expect(state.permissions.length, 5);
         expect(state.aiText, '');
         expect(state.aiResult, isNull);
-        expect(state.aiListening, false);
         expect(state.onbGoal, 100.0);
         expect(state.onbConnect, false);
         expect(state.toastMessage, isNull);
+        expect(state.exportData()['entries'], isEmpty);
       },
     );
 
@@ -194,24 +198,6 @@ void main() {
       state.clearAi();
       expect(state.aiText, '');
       expect(state.aiResult, isNull);
-    });
-
-    test('triggerVoiceSim updates listening and sets parsed results', () async {
-      final state = AppState();
-      state.triggerVoiceSim();
-      expect(state.aiListening, true);
-
-      await Future.delayed(const Duration(milliseconds: 1200));
-      expect(state.aiListening, false);
-      expect(state.aiText, 'two glasses of water and a cold brew');
-      expect(state.aiResult, isNotNull);
-    });
-
-    test('triggerPhotoSim sets AI text to photo sample', () {
-      final state = AppState();
-      state.triggerPhotoSim();
-      expect(state.aiText, isNotEmpty);
-      expect(state.aiResult, isNotNull);
     });
 
     test('confirmAiLog logs items, clears state, and navigates home', () {
@@ -573,7 +559,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final stored = prefs.getString('entriesEncrypted');
       expect(stored, isNotNull);
-      expect(stored, startsWith('v1:'));
+      expect(stored, startsWith('v2:'));
       expect(stored, isNot(contains('Water')));
       expect(stored, isNot(contains('secret-1')));
       expect(prefs.getString('entries'), isNull);
@@ -613,8 +599,47 @@ void main() {
       expect(prefs.getString('entries'), isNull);
       final migrated = prefs.getString('entriesEncrypted');
       expect(migrated, isNotNull);
-      expect(migrated, startsWith('v1:'));
+      expect(migrated, startsWith('v2:'));
       expect(migrated, isNot(contains('Coffee')));
+    });
+
+    test('legacy v1 encrypted entries migrate to v2 on load', () async {
+      final keyBytes = Uint8List.fromList(List<int>.generate(32, (i) => i + 1));
+      FlutterSecureStorage.setMockInitialValues({
+        LocalEncryption.keyName: base64Encode(keyBytes),
+      });
+      final legacyEncrypter = enc.Encrypter(
+        enc.AES(enc.Key(keyBytes), mode: enc.AESMode.cbc),
+      );
+      final iv = enc.IV.fromSecureRandom(16);
+      final entriesJson = jsonEncode([
+        {
+          'id': 'legacy-v1',
+          'name': 'Water',
+          'icon': 'water_drop',
+          'oz': 8.0,
+          'hydration': 8.0,
+          'time': '2026-07-06T10:00:00Z',
+          'source': 'Quick add',
+        },
+      ]);
+      final legacyPayload =
+          'v1:${iv.base64}:${legacyEncrypter.encrypt(entriesJson, iv: iv).base64}';
+      SharedPreferences.setMockInitialValues({
+        'entriesEncrypted': legacyPayload,
+      });
+
+      final state = AppState();
+      await Future.delayed(const Duration(milliseconds: 150));
+
+      expect(state.entries.length, 1);
+      expect(state.entries.first.id, 'legacy-v1');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('entriesEncrypted'), startsWith('v2:'));
+
+      final reloaded = AppState();
+      await Future.delayed(const Duration(milliseconds: 150));
+      expect(reloaded.entries.single.id, 'legacy-v1');
     });
 
     test('exportDataJson includes settings and entries', () async {
@@ -674,13 +699,22 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('entries'), isNull);
-      expect(prefs.getString('entriesEncrypted'), isNotNull);
+      expect(prefs.getString('entriesEncrypted'), isNull);
+      expect(prefs.getKeys(), isEmpty);
+      expect(
+        await const FlutterSecureStorage().read(key: LocalEncryption.keyName),
+        isNull,
+      );
 
-      // Reloading must not resurrect the deleted data or seed mock entries.
+      // Reloading must not resurrect deleted data, seed entries, or recreate a key.
       final reloaded = AppState();
       await Future.delayed(const Duration(milliseconds: 150));
       expect(reloaded.entries, isEmpty);
       expect(reloaded.unit, 'oz');
+      expect(
+        await const FlutterSecureStorage().read(key: LocalEncryption.keyName),
+        isNull,
+      );
     });
 
     test('batch tracking, lastBatchEntries, repeatLast, and repeatOne', () async {

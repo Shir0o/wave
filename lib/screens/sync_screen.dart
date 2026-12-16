@@ -517,8 +517,9 @@ class SyncScreen extends StatelessWidget {
           ),
           content: Text(
             'This permanently removes all hydration logs, settings, reminders, '
-            'and the local encryption key from this device. This cannot be '
-            'undone.',
+            'and the local encryption key from this device. Records already '
+            'written to Health Connect or Apple Health are managed by those '
+            'platforms and are not removed here. This cannot be undone.',
             style: waveText(color: theme.text2, fontSize: 14),
           ),
           actions: [
