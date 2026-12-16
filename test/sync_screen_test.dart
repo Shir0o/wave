@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wave/models/drink_entry.dart';
 import 'package:wave/screens/sync_screen.dart';
 import 'package:wave/state/app_state.dart';
 
@@ -178,6 +179,17 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       final state = AppState();
+      state.addDrinkEntry(
+        DrinkEntry(
+          id: 'keep-me',
+          name: 'Water',
+          icon: 'water_drop',
+          oz: 8.0,
+          hydration: 8.0,
+          time: DateTime.now(),
+          source: 'Quick add',
+        ),
+      );
       await tester.pumpWidget(
         ChangeNotifierProvider<AppState>.value(
           value: state,
@@ -192,6 +204,12 @@ void main() {
       await tester.tap(deleteFinder);
       await tester.pumpAndSettle();
       expect(find.text('Delete all data?'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'already written to Health Connect or Apple Health',
+        ),
+        findsOneWidget,
+      );
 
       // Cancel keeps entries intact.
       await tester.tap(find.text('Cancel'));

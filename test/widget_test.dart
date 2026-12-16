@@ -63,7 +63,7 @@ void main() {
       expect(find.text("Today's drinks"), findsOneWidget);
       expect(find.text('Glass'), findsOneWidget);
       expect(find.text('Bottle'), findsOneWidget);
-      expect(find.text('Coffee'), findsNWidgets(2));
+      expect(find.text('Coffee'), findsOneWidget);
       expect(find.text('OZ'), findsNothing);
 
       // 2. Toggle theme directly to verify state and UI updates
@@ -91,7 +91,7 @@ void main() {
       await tester.tap(remindersTabFinder);
       await tester.pump(const Duration(milliseconds: 200));
       expect(state.currentScreen, 'reminders');
-      expect(find.text('Next splash at 8:00 AM'), findsOneWidget);
+      expect(find.text('Next scheduled time: 8:00 AM'), findsOneWidget);
 
       // 5. Navigate to Trends screen
       final trendsTabFinder = find.text('Trends');

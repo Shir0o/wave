@@ -24,7 +24,8 @@ const List<PolicySection> privacyPolicySections = [
   PolicySection(
     'How we use data',
     'Your data is used on-device to show hydration progress, history, trends, '
-        'and reminders, to run the offline Smart log parser, and to sync with '
+        'and streaks, to store your reminder schedule, to run the offline '
+        'Smart log parser, and to sync with '
         'Health Connect or Apple Health when you grant permission. Wave does '
         'not sell or share personal information and includes no advertising '
         'or analytics SDKs.',
@@ -34,13 +35,16 @@ const List<PolicySection> privacyPolicySections = [
     'Hydration logs are encrypted at rest on your device with a key held in '
         'the platform secure keystore. Android Auto Backup is disabled. Data '
         'is kept until you delete it in Sync → Data & Privacy or uninstall '
-        'the app.',
+        'the app. Deleting Wave data does not remove records already written '
+        'to Health Connect or Apple Health; those are managed by their '
+        'platforms.',
   ),
   PolicySection(
     'Your rights',
     'California residents may request to know, access, correct, or delete '
         'their personal information under the CCPA/CPRA and CalOPPA. You can '
-        'export or delete all locally stored data directly from Settings. We '
+        'export or delete all locally stored data directly from '
+        'Sync → Data & Privacy. We '
         'do not sell or share personal information and do not discriminate '
         'against users who exercise these rights. Contact the maintainer via '
         'https://github.com/Shir0o/wave/issues for other requests.',

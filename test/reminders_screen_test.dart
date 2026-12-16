@@ -30,6 +30,10 @@ void main() {
         // Verify title and headers are present
         expect(find.text('Reminders'), findsOneWidget);
         expect(find.text('Adaptive reminders'), findsOneWidget);
+        expect(
+          find.textContaining('Notifications are not sent in this version'),
+          findsOneWidget,
+        );
         expect(find.text('Active hours'), findsOneWidget);
         expect(find.text('SCHEDULED TIMES'), findsOneWidget);
 
@@ -90,7 +94,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Next splash at None'), findsOneWidget);
+      expect(find.text('Next scheduled time: None'), findsOneWidget);
     });
 
     testWidgets('Tapping Active hours opens time picker dialog', (

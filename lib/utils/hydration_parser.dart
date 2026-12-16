@@ -152,12 +152,6 @@ class HydrationParser {
     ),
   ];
 
-  static final List<String> photoSamples = [
-    'Stainless steel bottle, ~24 oz water',
-    '16 oz iced latte',
-    '500 ml sparkling water',
-  ];
-
   static ParsedItem? parseClause(String raw) {
     String c = ' ${raw.toLowerCase().trim()} ';
     if (c.trim().isEmpty) return null;

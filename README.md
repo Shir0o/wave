@@ -1,6 +1,6 @@
 # Wave - Hydration Tracker
 
-**Wave** is an immersive water drink reminder application built with Flutter. It utilizes a custom offline natural-language parser to easily log drinks by description (e.g. *"two glasses of water and a cold brew"*), supports dual-layer custom fluid wave animations, incorporates adaptive notification algorithms, and integrates with mock health dashboards.
+**Wave** is an immersive water tracking application built with Flutter. It utilizes a custom offline natural-language parser to easily log drinks by description (e.g. *"two glasses of water and a cold brew"*), supports dual-layer custom fluid wave animations, and includes a Health Connect connection panel.
 
 Developed for **iOS** and **Android**.
 
@@ -8,8 +8,7 @@ Developed for **iOS** and **Android**.
 
 - 🌊 **Immersive Wave Animation**: Dynamic dual-wave rendering reflecting your current progress, with custom rising and fading bubble animations.
 - 🤖 **Offline Smart Log**: An offline-ready regex-based natural language drink parser that extracts drink types, volumes (ml, l, oz, cups), and maps custom hydration coefficients (e.g., electrolytes hydrations are boosted, alcohol reduces progress).
-- 🎙️ **Simulated Input Workflows**: Integrated voice dictation and camera photo-scanning mock flows to demonstrate hands-free logging.
-- 🔔 **Adaptive Reminders**: Custom settings for sleep/wake windows and active hours to pace notifications around your actual hydration rate.
+- 🔔 **Reminder Schedule**: Custom settings for sleep/wake windows and active hours to save your hydration reminder schedule (system notifications are not sent in this version).
 - 📊 **Trends Dashboard**: Weekly intake bar charts, streak milestones, goal counts, and hydration habit insights.
 - ❤️ **Health Connect Panel**: A hub showing connection states, permission controls, and partner app integrations.
 
@@ -70,8 +69,8 @@ lib/
 ├── screens/
 │   ├── home_screen.dart      # Main hub with wave container and today's log list
 │   ├── onboarding_screen.dart# Initial goal adjustments and sync settings
-│   ├── reminders_screen.dart # Active hours, notification intervals, and alarms
-│   ├── smart_log_screen.dart # Natural language search and speech dictation triggers
+│   ├── reminders_screen.dart # Active hours and saved reminder schedule
+│   ├── smart_log_screen.dart # Natural language log input and parser results
 │   ├── sync_screen.dart      # Health Connect and fit sync configurations
 │   └── trends_screen.dart    # Weekly bar chart and streak milestones
 ├── state/

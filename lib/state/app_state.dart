@@ -78,7 +78,6 @@ class AppState extends ChangeNotifier {
   // AI log screen transient states
   String _aiText = '';
   HydrationParseResult? _aiResult;
-  bool _aiListening = false;
 
   // Onboarding temporary states
   double _onbGoal = 100.0;
@@ -119,7 +118,6 @@ class AppState extends ChangeNotifier {
   List<Map<String, dynamic>> get permissions => _permissions;
   String get aiText => _aiText;
   HydrationParseResult? get aiResult => _aiResult;
-  bool get aiListening => _aiListening;
   double get onbGoal => _onbGoal;
   bool get onbConnect => _onbConnect;
   String? get toastMessage => _toastMessage;
@@ -161,12 +159,11 @@ class AppState extends ChangeNotifier {
 
       // Load entries from encrypted storage, migrating legacy plaintext data.
       final encryptedEntries = prefs.getString('entriesEncrypted');
-      final hadEncrypted = encryptedEntries != null;
       String? entriesJson;
       if (encryptedEntries != null) {
         entriesJson = await _encryption.decrypt(encryptedEntries);
       }
-      if (entriesJson == null && !hadEncrypted) {
+      if (encryptedEntries == null) {
         entriesJson = prefs.getString('entries');
         if (entriesJson != null) {
           final migrated = await _encryption.encrypt(entriesJson);
@@ -174,77 +171,15 @@ class AppState extends ChangeNotifier {
           await prefs.remove('entries');
         }
       }
+      if (encryptedEntries != null &&
+          entriesJson != null &&
+          _encryption.isLegacyPayload(encryptedEntries)) {
+        final migrated = await _encryption.encrypt(entriesJson);
+        await prefs.setString('entriesEncrypted', migrated);
+      }
       if (entriesJson != null) {
         final List<dynamic> decoded = jsonDecode(entriesJson);
         _entries = decoded.map((e) => DrinkEntry.fromJson(e)).toList();
-      } else if (!hadEncrypted) {
-        // Mock default entries for prototype if empty
-        final today = DateTime.now();
-        _entries = [
-          DrinkEntry(
-            id: 'm1',
-            name: 'Water',
-            icon: 'water_drop',
-            oz: 100.0,
-            hydration: 100.0,
-            time: today.subtract(const Duration(days: 4)),
-            source: 'Quick add',
-          ),
-          DrinkEntry(
-            id: 'm2',
-            name: 'Water',
-            icon: 'water_drop',
-            oz: 100.0,
-            hydration: 100.0,
-            time: today.subtract(const Duration(days: 3)),
-            source: 'Quick add',
-          ),
-          DrinkEntry(
-            id: 'm3',
-            name: 'Water',
-            icon: 'water_drop',
-            oz: 100.0,
-            hydration: 100.0,
-            time: today.subtract(const Duration(days: 2)),
-            source: 'Quick add',
-          ),
-          DrinkEntry(
-            id: 'm4',
-            name: 'Water',
-            icon: 'water_drop',
-            oz: 100.0,
-            hydration: 100.0,
-            time: today.subtract(const Duration(days: 1)),
-            source: 'Quick add',
-          ),
-          DrinkEntry(
-            id: '1',
-            name: 'Water',
-            icon: 'water_drop',
-            oz: 16.0,
-            hydration: 16.0,
-            time: DateTime(today.year, today.month, today.day, 7, 20),
-            source: 'Quick add',
-          ),
-          DrinkEntry(
-            id: '2',
-            name: 'Coffee',
-            icon: 'local_cafe',
-            oz: 12.0,
-            hydration: 10.0,
-            time: DateTime(today.year, today.month, today.day, 9, 45),
-            source: 'AI log',
-          ),
-          DrinkEntry(
-            id: '3',
-            name: 'Water',
-            icon: 'water_drop',
-            oz: 8.0,
-            hydration: 8.0,
-            time: DateTime(today.year, today.month, today.day, 12, 30),
-            source: 'Quick add',
-          ),
-        ];
       }
 
       // Load reminders
@@ -374,9 +309,6 @@ class AppState extends ChangeNotifier {
     _aiText = '';
     _aiResult = null;
 
-    // Persist the empty log with a fresh key so a relaunch does not seed
-    // prototype entries or resurrect deleted data.
-    await _saveToPrefs();
     showToast('All data deleted');
     notifyListeners();
   }
@@ -612,24 +544,6 @@ class AppState extends ChangeNotifier {
     _aiText = '';
     _aiResult = null;
     notifyListeners();
-  }
-
-  void triggerVoiceSim() {
-    _aiListening = true;
-    notifyListeners();
-    Future.delayed(const Duration(milliseconds: 1100), () {
-      _aiListening = false;
-      const text = 'two glasses of water and a cold brew';
-      _aiText = text;
-      _aiResult = HydrationParser.parse(text);
-      notifyListeners();
-    });
-  }
-
-  void triggerPhotoSim() {
-    final list = HydrationParser.photoSamples;
-    final text = list[(DateTime.now().millisecond % list.length)];
-    setAiText(text);
   }
 
   void confirmAiLog() {

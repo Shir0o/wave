@@ -32,7 +32,7 @@ personal information.
 Wave uses the data above only to:
 
 - show your hydration progress, history, trends, and streaks;
-- power the on-device Smart log parser and reminders;
+- store your reminder schedule and power the on-device Smart log parser;
 - optionally sync hydration and related health data with Health Connect or
   Apple Health when you grant permission; and
 - personalize your daily goal if you enable activity or weight permissions.
@@ -46,11 +46,10 @@ Android Keystore-backed storage). Android Auto Backup is disabled.
 We retain your data on your device until you delete it or uninstall the app.
 You can export your data or delete all locally stored data at any time from
 the **Sync → Data & Privacy** section. Deleting all data removes your logs,
-settings, and the local encryption key.
-
-Health Connect and Apple Health data is governed by the permissions you grant
-in those platforms; you can revoke access at any time in the platform
-settings.
+settings, and the local encryption key from Wave. It does not remove records
+Wave already wrote to Health Connect or Apple Health; those records remain in
+those platforms and are governed by the permissions you grant there. You can
+delete or revoke access at any time in the platform settings.
 
 ## Your Privacy Rights
 

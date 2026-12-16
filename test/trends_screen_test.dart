@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wave/models/drink_entry.dart';
 import 'package:wave/screens/trends_screen.dart';
 import 'package:wave/state/app_state.dart';
 import 'mock_health.dart';
@@ -15,10 +16,58 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
+    void seedEntries(AppState state) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      for (final daysAgo in [4, 3, 2, 1]) {
+        state.entries.add(
+          DrinkEntry(
+            id: 'trend-day-$daysAgo',
+            name: 'Water',
+            icon: 'water_drop',
+            oz: 100.0,
+            hydration: 100.0,
+            time: today.subtract(Duration(days: daysAgo)),
+            source: 'Quick add',
+          ),
+        );
+      }
+      state.entries.addAll([
+        DrinkEntry(
+          id: 'trend-today-water',
+          name: 'Water',
+          icon: 'water_drop',
+          oz: 16.0,
+          hydration: 16.0,
+          time: now,
+          source: 'Quick add',
+        ),
+        DrinkEntry(
+          id: 'trend-today-coffee',
+          name: 'Coffee',
+          icon: 'local_cafe',
+          oz: 12.0,
+          hydration: 10.0,
+          time: now,
+          source: 'AI log',
+        ),
+        DrinkEntry(
+          id: 'trend-today-water-2',
+          name: 'Water',
+          icon: 'water_drop',
+          oz: 8.0,
+          hydration: 8.0,
+          time: now,
+          source: 'Quick add',
+        ),
+      ]);
+    }
+
     testWidgets('Renders TrendsScreen with proper stats and charts', (
       WidgetTester tester,
     ) async {
       final state = AppState();
+      seedEntries(state);
 
       await tester.pumpWidget(
         ChangeNotifierProvider<AppState>.value(
@@ -49,6 +98,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final state = AppState();
+      seedEntries(state);
 
       await tester.pumpWidget(
         ChangeNotifierProvider<AppState>.value(

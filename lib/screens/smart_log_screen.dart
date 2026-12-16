@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -14,10 +13,8 @@ class SmartLogScreen extends StatefulWidget {
   State<SmartLogScreen> createState() => _SmartLogScreenState();
 }
 
-class _SmartLogScreenState extends State<SmartLogScreen>
-    with SingleTickerProviderStateMixin {
+class _SmartLogScreenState extends State<SmartLogScreen> {
   late TextEditingController _controller;
-  late AnimationController _waveAnimController;
   final ScrollController _scrollController = ScrollController();
 
   final List<String> _chips = [
@@ -32,16 +29,11 @@ class _SmartLogScreenState extends State<SmartLogScreen>
   void initState() {
     super.initState();
     _controller = TextEditingController();
-    _waveAnimController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1000),
-    )..repeat();
   }
 
   @override
   void dispose() {
     _controller.dispose();
-    _waveAnimController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -65,7 +57,7 @@ class _SmartLogScreenState extends State<SmartLogScreen>
         : AppThemeColors.light;
 
     // Sync state text with controller
-    if (state.aiText != _controller.text && !state.aiListening) {
+    if (state.aiText != _controller.text) {
       _controller.text = state.aiText;
     }
 
@@ -164,30 +156,6 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        // Voice mic button
-                        IconButton(
-                          tooltip: 'Voice input',
-                          onPressed: () => state.triggerVoiceSim(),
-                          icon: Icon(Icons.mic_rounded, color: theme.accent2),
-                          style: IconButton.styleFrom(
-                            backgroundColor: theme.surfaceSoft,
-                            fixedSize: const Size(48, 48),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        // Photo trigger
-                        IconButton(
-                          tooltip: 'Add from photo',
-                          onPressed: () => state.triggerPhotoSim(),
-                          icon: Icon(
-                            Icons.photo_camera_rounded,
-                            color: theme.accent2,
-                          ),
-                          style: IconButton.styleFrom(
-                            backgroundColor: theme.surfaceSoft,
-                            fixedSize: const Size(48, 48),
-                          ),
-                        ),
                         const Spacer(),
                         // Send/Parse Action
                         Semantics(
@@ -220,26 +188,6 @@ class _SmartLogScreenState extends State<SmartLogScreen>
                         ),
                       ],
                     ),
-                    // Listening animation helper
-                    if (state.aiListening) ...[
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          _buildListeningBar(0),
-                          _buildListeningBar(0.2),
-                          _buildListeningBar(0.4),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Listening...',
-                            style: waveText(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: theme.accent2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -317,27 +265,6 @@ class _SmartLogScreenState extends State<SmartLogScreen>
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildListeningBar(double delay) {
-    return AnimatedBuilder(
-      animation: _waveAnimController,
-      builder: (context, child) {
-        final val = math.sin(
-          (_waveAnimController.value * 2 * math.pi) + delay * 10,
-        );
-        final height = 6.0 + (val.abs() * 10.0);
-        return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 1.5),
-          width: 3,
-          height: height,
-          decoration: BoxDecoration(
-            color: const Color(0xFF0D94A6),
-            borderRadius: BorderRadius.circular(2),
-          ),
-        );
-      },
     );
   }
 
