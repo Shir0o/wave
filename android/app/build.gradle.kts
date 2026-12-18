@@ -24,7 +24,7 @@ android {
     }
 
     namespace = "com.twang.wave"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
