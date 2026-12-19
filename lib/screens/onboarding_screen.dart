@@ -4,6 +4,7 @@ import 'package:wave/screens/privacy_screen.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
 import 'package:wave/theme/wave_theme.dart';
+import 'package:wave/widgets/wave_primary_button.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -250,42 +251,20 @@ class OnboardingScreen extends StatelessWidget {
                 // Start Button
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
+                  child: WavePrimaryButton(
+                    label: 'Dive in',
                     onPressed: () => state.finishOnboarding(),
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 17),
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                    ).copyWith(elevation: ButtonStyleButton.allOrNull(0)),
-                    child: Ink(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [theme.brandGradStart, theme.brandGradEnd],
-                        ),
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF1F8FD0).withOpacity(0.4),
-                            blurRadius: 30,
-                            offset: const Offset(0, 14),
-                          ),
-                        ],
-                      ),
-                      child: Container(
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Dive in',
-                          style: waveText(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                    gradientColors: [theme.brandGradStart, theme.brandGradEnd],
+                    borderRadius: BorderRadius.circular(24),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 17,
+                      horizontal: 16,
+                    ),
+                    fontSize: 17,
+                    shadow: BoxShadow(
+                      color: const Color(0xFF1F8FD0).withOpacity(0.4),
+                      blurRadius: 30,
+                      offset: const Offset(0, 14),
                     ),
                   ),
                 ),
