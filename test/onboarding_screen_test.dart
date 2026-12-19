@@ -80,6 +80,34 @@ void main() {
       },
     );
 
+    testWidgets(
+      'Dive in renders as a full-height gradient pill and stays tappable',
+      (WidgetTester tester) async {
+        await tester.binding.setSurfaceSize(const Size(800, 1200));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final state = AppState();
+        await tester.pumpWidget(
+          ChangeNotifierProvider<AppState>.value(
+            value: state,
+            child: const MaterialApp(home: OnboardingScreen()),
+          ),
+        );
+
+        final diveInInk = find.ancestor(
+          of: find.text('Dive in'),
+          matching: find.byType(Ink),
+        );
+        expect(diveInInk, findsOneWidget);
+        expect(tester.getSize(diveInInk).height, greaterThanOrEqualTo(50));
+
+        await tester.tap(find.text('Dive in'));
+        await tester.pump(const Duration(seconds: 2));
+
+        expect(state.currentScreen, 'home');
+      },
+    );
+
     testWidgets('Opens Privacy Policy and Notice at Collection link', (
       WidgetTester tester,
     ) async {

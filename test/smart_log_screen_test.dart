@@ -208,6 +208,51 @@ void main() {
     );
 
     testWidgets(
+      'Log all drinks renders as a full-height gradient pill aligned with Clear',
+      (WidgetTester tester) async {
+        await tester.binding.setSurfaceSize(const Size(800, 1200));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final state = AppState();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        await tester.pumpWidget(createSmartLogScreen(state));
+        await tester.pump(const Duration(milliseconds: 100));
+
+        await tester.enterText(find.byType(TextField), 'two glasses of water');
+        await tester.pump(const Duration(milliseconds: 100));
+
+        final logAllInk = find.ancestor(
+          of: find.text('Log all drinks'),
+          matching: find.byType(Ink),
+        );
+        final clearButton = find.ancestor(
+          of: find.text('Clear'),
+          matching: find.byType(ElevatedButton),
+        );
+        expect(logAllInk, findsOneWidget);
+        expect(clearButton, findsOneWidget);
+
+        final inkSize = tester.getSize(logAllInk);
+        final clearSize = tester.getSize(clearButton);
+        expect(inkSize.height, greaterThanOrEqualTo(48));
+        expect(
+          (inkSize.height - clearSize.height).abs(),
+          lessThanOrEqualTo(2.0),
+        );
+
+        await tester.ensureVisible(find.text('Log all drinks'));
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(find.text('Log all drinks'));
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(state.currentScreen, 'home');
+        expect(state.entries.any((e) => e.name == 'Water'), true);
+        await tester.pump(const Duration(seconds: 2));
+      },
+    );
+
+    testWidgets(
       'tapping single item chip in Last Session card calls repeatOne',
       (WidgetTester tester) async {
         final state = AppState();

@@ -5,6 +5,7 @@ import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
 import 'package:wave/theme/wave_theme.dart';
 import 'package:wave/utils/icon_helper.dart';
+import 'package:wave/widgets/wave_primary_button.dart';
 
 class SmartLogScreen extends StatefulWidget {
   const SmartLogScreen({super.key});
@@ -445,45 +446,20 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
               const SizedBox(width: 10),
               Expanded(
                 flex: 2,
-                child: ElevatedButton(
+                child: WavePrimaryButton(
+                  label: 'Log all drinks',
                   onPressed: () => state.confirmAiLog(),
-                  style: ElevatedButton.styleFrom(
-                    elevation: 0,
-                    shadowColor: Colors.transparent,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ).copyWith(elevation: ButtonStyleButton.allOrNull(0)),
-                  child: Ink(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [theme.brandGradStart, theme.brandGradEnd],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF1F8FD0).withOpacity(0.35),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Container(
-                      alignment: Alignment.center,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          'Log all drinks',
-                          maxLines: 1,
-                          style: waveText(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
+                  gradientColors: [theme.brandGradStart, theme.brandGradEnd],
+                  borderRadius: BorderRadius.circular(20),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 12,
+                  ),
+                  fontSize: 15,
+                  shadow: BoxShadow(
+                    color: const Color(0xFF1F8FD0).withOpacity(0.35),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
                   ),
                 ),
               ),
