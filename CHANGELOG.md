@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.2](https://github.com/Shir0o/wave/compare/v1.4.1...v1.4.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* remove mock data and unsupported partner placeholders ([#73](https://github.com/Shir0o/wave/issues/73)) ([574b87b](https://github.com/Shir0o/wave/commit/574b87b04b26782a0ef0ad22cc24ef7aedb9e49a))
+* **ui:** render full-height gradient primary CTA pills ([#74](https://github.com/Shir0o/wave/issues/74)) ([56f896b](https://github.com/Shir0o/wave/commit/56f896b2d54d6b3c7eb9f76372ccfff4e3755f05))
+
 ## [1.4.1](https://github.com/Shir0o/wave/compare/v1.4.0...v1.4.1) (2026-12-19)
 
 
