@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/Shir0o/wave/compare/v1.4.2...v1.5.0) (2026-12-19)
+
+
+### Features
+
+* milestone-based logging ([#76](https://github.com/Shir0o/wave/issues/76)) ([5917326](https://github.com/Shir0o/wave/commit/591732694045aa83613acd3e04ca35ce1f35e4f2))
+
+
+### Bug Fixes
+
+* **release:** skip Play Store listing metadata upload ([#78](https://github.com/Shir0o/wave/issues/78)) ([2650fb6](https://github.com/Shir0o/wave/commit/2650fb60809778c8598691781a894765c9dc4ee4))
+
 ## [1.4.2](https://github.com/Shir0o/wave/compare/v1.4.1...v1.4.2) (2026-12-19)
 
 
