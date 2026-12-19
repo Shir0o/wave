@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
 import 'package:wave/security/local_encryption.dart';
 import 'package:wave/utils/hydration_parser.dart';
+import 'package:wave/utils/milestones.dart' as ms;
 
 class AppState extends ChangeNotifier {
   final LocalEncryption _encryption;
@@ -19,6 +20,11 @@ class AppState extends ChangeNotifier {
   bool _isDarkTheme = false;
   String _unit = 'oz';
   List<DrinkEntry> _entries = [];
+
+  // Milestone logging settings
+  int _milestoneCount = 4; // 2, 3 or 4 checkpoints per day
+  ms.LoggingMode _loggingMode = ms.LoggingMode.milestones;
+  bool _spreadMilestones = true; // space targets evenly between wake and sleep
 
   // Reminder settings
   bool _adaptiveReminders = true;
@@ -100,6 +106,9 @@ class AppState extends ChangeNotifier {
   bool get isDarkTheme => _isDarkTheme;
   String get unit => _unit;
   List<DrinkEntry> get entries => _entries;
+  int get milestoneCount => _milestoneCount;
+  ms.LoggingMode get loggingMode => _loggingMode;
+  bool get spreadMilestones => _spreadMilestones;
   bool get adaptiveReminders => _adaptiveReminders;
   String get wakeTime => _wakeTime;
   String get sleepTime => _sleepTime;
@@ -144,6 +153,14 @@ class AppState extends ChangeNotifier {
       _wakeTime = prefs.getString('wakeTime') ?? '7:00 AM';
       _sleepTime = prefs.getString('sleepTime') ?? '10:30 PM';
       _reminderInterval = prefs.getInt('reminderInterval') ?? 90;
+      final storedCount = prefs.getInt('milestoneCount');
+      _milestoneCount = _validMilestoneCounts.contains(storedCount)
+          ? storedCount!
+          : 4;
+      _loggingMode = prefs.getString('loggingMode') == 'everyDrink'
+          ? ms.LoggingMode.everyDrink
+          : ms.LoggingMode.milestones;
+      _spreadMilestones = prefs.getBool('spreadMilestones') ?? true;
       _healthConnectConnected =
           prefs.getBool('healthConnectConnected') ?? false;
       _hasCompletedOnboarding =
@@ -214,6 +231,9 @@ class AppState extends ChangeNotifier {
       await prefs.setString('wakeTime', _wakeTime);
       await prefs.setString('sleepTime', _sleepTime);
       await prefs.setInt('reminderInterval', _reminderInterval);
+      await prefs.setInt('milestoneCount', _milestoneCount);
+      await prefs.setString('loggingMode', _loggingMode.name);
+      await prefs.setBool('spreadMilestones', _spreadMilestones);
       await prefs.setBool('healthConnectConnected', _healthConnectConnected);
       await prefs.setBool('hasCompletedOnboarding', _hasCompletedOnboarding);
       await prefs.remove('syncedSteps');
@@ -265,6 +285,9 @@ class AppState extends ChangeNotifier {
       'wakeTime': _wakeTime,
       'sleepTime': _sleepTime,
       'reminderInterval': _reminderInterval,
+      'milestoneCount': _milestoneCount,
+      'loggingMode': _loggingMode.name,
+      'spreadMilestones': _spreadMilestones,
       'healthConnectConnected': _healthConnectConnected,
       'reminders': _reminders,
       'permissions': _permissions,
@@ -291,6 +314,9 @@ class AppState extends ChangeNotifier {
     _wakeTime = '7:00 AM';
     _sleepTime = '10:30 PM';
     _reminderInterval = 90;
+    _milestoneCount = 4;
+    _loggingMode = ms.LoggingMode.milestones;
+    _spreadMilestones = true;
     _reminders = [];
     _healthConnectConnected = false;
     _hasCompletedOnboarding = false;
@@ -875,6 +901,159 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  // Milestone logging
+  static const _validMilestoneCounts = [2, 3, 4];
+
+  void setMilestoneCount(int count) {
+    if (!_validMilestoneCounts.contains(count) || count == _milestoneCount) {
+      return;
+    }
+    _milestoneCount = count;
+    _saveToPrefs();
+    notifyListeners();
+  }
+
+  void setLoggingMode(ms.LoggingMode mode) {
+    if (mode == _loggingMode) return;
+    _loggingMode = mode;
+    _saveToPrefs();
+    notifyListeners();
+  }
+
+  void setSpreadMilestones(bool spread) {
+    if (spread == _spreadMilestones) return;
+    _spreadMilestones = spread;
+    _saveToPrefs();
+    notifyListeners();
+  }
+
+  /// Rounded size of one milestone (goal / count), e.g. 32 oz at 128 / 4.
+  double get milestoneSizeOz => (goalOz / _milestoneCount).roundToDouble();
+
+  /// Cumulative oz at which each milestone is reached; the last equals goalOz.
+  List<double> get milestoneThresholdsOz =>
+      ms.milestoneThresholds(goalOz, _milestoneCount);
+
+  /// Milestones reached today. Derived from total intake, so exact logs count.
+  int get milestonesDone =>
+      ms.milestonesReached(totalConsumedToday, milestoneThresholdsOz);
+
+  bool get milestonesComplete => milestonesDone >= _milestoneCount;
+
+  /// Zero-based index of the next milestone; equals milestoneCount when done.
+  int get nextMilestoneIndex => milestonesDone;
+
+  /// Oz drunk since the last reached milestone (0 when none reached yet).
+  double get ozIntoNextMilestone {
+    final done = milestonesDone;
+    final base = done == 0 ? 0.0 : milestoneThresholdsOz[done - 1];
+    return (totalConsumedToday - base).clamp(0.0, double.infinity);
+  }
+
+  /// When each milestone reached today was hit, in order.
+  List<DateTime> get milestoneHitTimesToday =>
+      ms.milestoneHitTimes(_entriesOn(DateTime.now()), milestoneThresholdsOz);
+
+  /// Target time per milestone in minutes after midnight (can exceed 1440 if
+  /// the sleep time is after midnight). Evenly spread between wake and sleep
+  /// when [spreadMilestones] is on, otherwise fixed defaults.
+  List<int> get milestoneTargetMinutes => ms.milestoneTargetMinutes(
+    count: _milestoneCount,
+    spread: _spreadMilestones,
+    wake: _wakeTime,
+    sleep: _sleepTime,
+  );
+
+  /// [milestoneTargetMinutes] formatted like '10:00 AM'.
+  List<String> get milestoneTargetLabels =>
+      milestoneTargetMinutes.map(ms.formatClockMinutes).toList();
+
+  /// True when the next milestone's target time has passed at [now].
+  bool isBehindNextTarget({DateTime? now}) {
+    now ??= DateTime.now();
+    final next = _milestoneIndexAt(now);
+    if (next >= _milestoneCount) return false;
+    final midnight = DateTime(now.year, now.month, now.day);
+    final target = midnight.add(
+      Duration(minutes: milestoneTargetMinutes[next]),
+    );
+    return now.isAfter(target);
+  }
+
+  /// Logs one milestone (milestone-sized water entry), no-op when all reached.
+  /// Saves to Health Connect through the normal write path.
+  void logMilestone({DateTime? now}) {
+    now ??= DateTime.now();
+    final index = _milestoneIndexAt(now);
+    if (index >= _milestoneCount) return;
+    final thresholds = milestoneThresholdsOz;
+    final oz = thresholds[index] - (index == 0 ? 0.0 : thresholds[index - 1]);
+    addDrinkEntry(
+      DrinkEntry(
+        id: now.microsecondsSinceEpoch.toString(),
+        name: 'Water',
+        icon: 'water_drop',
+        oz: oz,
+        hydration: oz,
+        time: now,
+        source: ms.milestoneSource,
+      ),
+    );
+  }
+
+  /// Removes today's most recent milestone entry; exact logs are untouched.
+  void undoLastMilestone({DateTime? now}) {
+    final today = _entriesOn(now ?? DateTime.now());
+    final milestones =
+        today.where((e) => e.source == ms.milestoneSource).toList()
+          ..sort((a, b) => a.time.compareTo(b.time));
+    if (milestones.isEmpty) return;
+    removeEntry(milestones.last.id);
+  }
+
+  Iterable<DrinkEntry> _entriesOn(DateTime day) => _entries.where(
+    (e) =>
+        e.time.year == day.year &&
+        e.time.month == day.month &&
+        e.time.day == day.day,
+  );
+
+  int _milestoneIndexAt(DateTime day) => ms.milestonesReached(
+    _entriesOn(day).fold(0.0, (sum, e) => sum + e.hydration),
+    milestoneThresholdsOz,
+  );
+
+  /// Milestones hit on each of the last 7 days (oldest first, today last),
+  /// matching the order of [weeklyHydrationData]. Uses the current goal and
+  /// milestone count for every day (past goals aren't stored).
+  List<int> weeklyMilestonesHit({DateTime? now}) {
+    now ??= DateTime.now();
+    return [
+      for (var i = 6; i >= 0; i--)
+        _milestoneIndexAt(DateTime(now.year, now.month, now.day - i)),
+    ];
+  }
+
+  /// Average time of day (minutes after midnight) each milestone was hit over
+  /// the last 7 days; null for a milestone no day reached.
+  List<int?> usualMilestoneMinutes({DateTime? now}) {
+    now ??= DateTime.now();
+    final sums = List<int>.filled(_milestoneCount, 0);
+    final counts = List<int>.filled(_milestoneCount, 0);
+    for (var i = 0; i < 7; i++) {
+      final day = DateTime(now.year, now.month, now.day - i);
+      final hits = ms.milestoneHitTimes(_entriesOn(day), milestoneThresholdsOz);
+      for (var j = 0; j < hits.length; j++) {
+        sums[j] += hits[j].hour * 60 + hits[j].minute;
+        counts[j]++;
+      }
+    }
+    return [
+      for (var j = 0; j < _milestoneCount; j++)
+        counts[j] == 0 ? null : (sums[j] / counts[j]).round(),
+    ];
+  }
+
   // Statistics calculation helpers
   double get totalConsumedToday {
     final today = DateTime.now();
@@ -888,6 +1067,9 @@ class AppState extends ChangeNotifier {
         .fold(0.0, (sum, e) => sum + e.hydration);
   }
 
+  /// Consecutive days (today optional) with total intake >= goalOz. Because the
+  /// last milestone threshold is exactly goalOz, this is also "every milestone
+  /// hit", so one streak definition covers both logging modes.
   int get currentStreak {
     final now = DateTime.now();
     final todayDate = DateTime(now.year, now.month, now.day);
