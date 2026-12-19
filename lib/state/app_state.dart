@@ -641,10 +641,7 @@ class AppState extends ChangeNotifier {
         if (Platform.isAndroid) {
           return [HealthDataType.NUTRITION];
         }
-        return [
-          HealthDataType.DIETARY_CAFFEINE,
-          HealthDataType.DIETARY_ENERGY_CONSUMED,
-        ];
+        return [HealthDataType.DIETARY_CAFFEINE];
       case 3: // Activity & workouts
         return [HealthDataType.STEPS];
       case 4: // Body weight
@@ -664,7 +661,7 @@ class AppState extends ChangeNotifier {
         if (Platform.isAndroid) {
           return [HealthDataAccess.WRITE];
         }
-        return [HealthDataAccess.READ_WRITE, HealthDataAccess.READ_WRITE];
+        return [HealthDataAccess.WRITE];
       case 3:
         return [HealthDataAccess.READ];
       case 4:
