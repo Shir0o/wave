@@ -28,7 +28,8 @@ void main() {
         // Wait for preferences to load asynchronously
         await Future.delayed(const Duration(milliseconds: 100));
 
-        expect(state.currentScreen, 'home');
+        expect(state.currentScreen, 'onboard');
+        expect(state.hasCompletedOnboarding, false);
         expect(state.goalOz, 100.0);
         expect(state.isDarkTheme, false);
         expect(state.unit, 'oz');
@@ -780,11 +781,58 @@ void main() {
         state.toggleOnbConnect();
         expect(state.onbConnect, !initialConnect);
 
-        state.finishOnboarding();
+        await state.finishOnboarding();
         expect(state.goalOz, initialGoal + 10.0);
         expect(state.currentScreen, 'home');
+        expect(state.hasCompletedOnboarding, true);
+
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('hasCompletedOnboarding'), true);
+
+        final reloaded = AppState();
+        await Future.delayed(const Duration(milliseconds: 100));
+        expect(reloaded.currentScreen, 'home');
       },
     );
+
+    test('updateEntry corrects an entry and persists the change', () async {
+      final state = AppState();
+      await Future.delayed(const Duration(milliseconds: 50));
+      state.addDrinkEntry(
+        DrinkEntry(
+          id: 'correct-me',
+          name: 'Coffee',
+          icon: 'local_cafe',
+          oz: 12.0,
+          hydration: 10.0,
+          time: DateTime.now(),
+          source: 'Quick add',
+        ),
+      );
+
+      state.updateEntry(
+        'correct-me',
+        name: 'Decaf coffee',
+        oz: 16.0,
+        hydration: 14.0,
+      );
+
+      final updated = state.entries.single;
+      expect(updated.name, 'Decaf coffee');
+      expect(updated.oz, 16.0);
+      expect(updated.hydration, 14.0);
+
+      state.updateEntry('missing', name: 'Ignored', oz: 1.0, hydration: 1.0);
+      expect(state.entries.single.name, 'Decaf coffee');
+
+      await Future.delayed(const Duration(milliseconds: 100));
+      final reloaded = AppState();
+      await Future.delayed(const Duration(milliseconds: 100));
+      final persisted = reloaded.entries.single;
+      expect(persisted.name, 'Decaf coffee');
+      expect(persisted.oz, 16.0);
+      expect(persisted.hydration, 14.0);
+    });
 
     test('togglePermission flips permission state', () async {
       final state = AppState();

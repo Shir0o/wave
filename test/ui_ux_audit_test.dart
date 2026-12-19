@@ -89,7 +89,10 @@ void main() {
     testWidgets('UI/UX Matrix Audit: ${variant.name}', (
       WidgetTester tester,
     ) async {
-      SharedPreferences.setMockInitialValues({'isDarkTheme': variant.isDark});
+      SharedPreferences.setMockInitialValues({
+        'isDarkTheme': variant.isDark,
+        'hasCompletedOnboarding': true,
+      });
 
       await tester.binding.setSurfaceSize(variant.size);
       tester.view.physicalSize = variant.size;
@@ -184,7 +187,10 @@ void main() {
     testWidgets('E2E Click-Through Audit: 390x844 ${theme.name}', (
       WidgetTester tester,
     ) async {
-      SharedPreferences.setMockInitialValues({'isDarkTheme': theme.isDark});
+      SharedPreferences.setMockInitialValues({
+        'isDarkTheme': theme.isDark,
+        'hasCompletedOnboarding': true,
+      });
 
       await tester.binding.setSurfaceSize(const Size(390, 844));
       tester.view.physicalSize = const Size(390, 844);

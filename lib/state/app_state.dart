@@ -13,6 +13,8 @@ class AppState extends ChangeNotifier {
   final LocalEncryption _encryption;
 
   String _currentScreen = 'home';
+  bool _hasCompletedOnboarding = false;
+  bool _didNavigate = false;
   double _goalOz = 100.0;
   bool _isDarkTheme = false;
   String _unit = 'oz';
@@ -88,6 +90,7 @@ class AppState extends ChangeNotifier {
 
   // Getters
   String get currentScreen => _currentScreen;
+  bool get hasCompletedOnboarding => _hasCompletedOnboarding;
 
   double get goalOz {
     double baseGoal = _goalOz;
@@ -153,6 +156,11 @@ class AppState extends ChangeNotifier {
       _reminderInterval = prefs.getInt('reminderInterval') ?? 90;
       _healthConnectConnected =
           prefs.getBool('healthConnectConnected') ?? false;
+      _hasCompletedOnboarding =
+          prefs.getBool('hasCompletedOnboarding') ?? false;
+      if (!_hasCompletedOnboarding && !_didNavigate) {
+        _currentScreen = 'onboard';
+      }
       // Health Connect metrics are refreshed on launch instead of persisted.
       await prefs.remove('syncedSteps');
       await prefs.remove('syncedWeightLbs');
@@ -217,6 +225,7 @@ class AppState extends ChangeNotifier {
       await prefs.setString('sleepTime', _sleepTime);
       await prefs.setInt('reminderInterval', _reminderInterval);
       await prefs.setBool('healthConnectConnected', _healthConnectConnected);
+      await prefs.setBool('hasCompletedOnboarding', _hasCompletedOnboarding);
       await prefs.remove('syncedSteps');
       await prefs.remove('syncedWeightLbs');
       await prefs.remove('otherApps');
@@ -302,6 +311,7 @@ class AppState extends ChangeNotifier {
       {'time': '7:30 PM', 'enabled': true},
     ];
     _healthConnectConnected = false;
+    _hasCompletedOnboarding = false;
     _lastSyncStr = 'never';
     _permissions = _defaultPermissions();
     _syncedSteps = 0;
@@ -315,6 +325,7 @@ class AppState extends ChangeNotifier {
 
   // Navigation
   void navigateTo(String screenName) {
+    _didNavigate = true;
     _currentScreen = screenName;
     if (screenName == 'onboard') {
       _onbGoal = _goalOz;
@@ -525,6 +536,24 @@ class AppState extends ChangeNotifier {
   // Remove Entry
   void removeEntry(String id) {
     _entries.removeWhere((e) => e.id == id);
+    _saveToPrefs();
+    notifyListeners();
+  }
+
+  // Correct an entry in place.
+  void updateEntry(
+    String id, {
+    required String name,
+    required double oz,
+    required double hydration,
+  }) {
+    final index = _entries.indexWhere((e) => e.id == id);
+    if (index == -1) return;
+    _entries[index] = _entries[index].copyWith(
+      name: name,
+      oz: oz,
+      hydration: hydration,
+    );
     _saveToPrefs();
     notifyListeners();
   }
@@ -851,12 +880,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void finishOnboarding() async {
+  Future<void> finishOnboarding() async {
     _goalOz = _onbGoal;
     _healthConnectConnected = _onbConnect;
+    _hasCompletedOnboarding = true;
     _currentScreen = 'home';
     showToast("You're all set");
-    _saveToPrefs();
+    await _saveToPrefs();
     notifyListeners();
     if (_healthConnectConnected) {
       bool granted = await _requestHealthPermissions();

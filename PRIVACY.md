@@ -60,10 +60,13 @@ access to it, to request deletion, to correct inaccurate information, and to
 opt out of sale or sharing. Wave does not sell or share personal information
 and does not discriminate against users who exercise these rights.
 
-You can exercise access and deletion rights directly in the app using
-**Export data** and **Delete all data**. For any other request, contact the
-maintainer through the project repository:
-https://github.com/Shir0o/wave/issues
+You can exercise access, correction, and deletion rights directly in the app:
+use **Export data** and **Delete all data** in **Sync → Data & Privacy**, and
+tap any logged drink on the Home screen to correct its name, volume, or
+hydration value. For any other request, submit it privately through the
+repository's private report form at
+https://github.com/Shir0o/wave/security/advisories/new; please do not open a
+public issue for privacy requests.
 
 ## Children's Privacy
 
