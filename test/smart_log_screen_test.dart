@@ -4,7 +4,12 @@ import 'package:provider/provider.dart';
 import 'package:wave/models/drink_entry.dart';
 import 'package:wave/screens/smart_log_screen.dart';
 import 'package:wave/state/app_state.dart';
+import 'package:wave/utils/milestones.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Finder _logButton() => find.byWidgetPredicate(
+  (w) => w is Text && RegExp(r'^Log \d+ oz$').hasMatch(w.data ?? ''),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -131,8 +136,8 @@ void main() {
         await tester.enterText(textField, 'two glasses of water');
         await tester.pump(const Duration(milliseconds: 100));
 
-        expect(find.text("Here's what I got"), findsOneWidget);
-        final logAllBtn = find.text('Log all drinks');
+        expect(find.text('WE FOUND'), findsOneWidget);
+        final logAllBtn = _logButton();
         expect(logAllBtn, findsOneWidget);
 
         // Tap Clear
@@ -141,9 +146,62 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         await tester.tap(clearBtn);
         await tester.pump(const Duration(milliseconds: 100));
-        expect(find.text("Here's what I got"), findsNothing);
+        expect(find.text('WE FOUND'), findsNothing);
       },
     );
+
+    testWidgets('shows the effect on the next checkpoint', (tester) async {
+      final state = AppState();
+      await tester.pump(const Duration(milliseconds: 100));
+      state.entries.clear();
+      await tester.pumpWidget(createSmartLogScreen(state));
+      await tester.enterText(find.byType(TextField), 'two glasses of water');
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('Log an exact amount'), findsOneWidget);
+      expect(find.textContaining('Checkpoint 1 · '), findsOneWidget);
+      expect(find.textContaining('oz to go'), findsOneWidget);
+      expect(find.textContaining('0 oz so far + '), findsOneWidget);
+      expect(find.text('Total'), findsOneWidget);
+    });
+
+    testWidgets('hides checkpoint card in every-drink mode', (tester) async {
+      final state = AppState();
+      await tester.pump(const Duration(milliseconds: 100));
+      state.setLoggingMode(LoggingMode.everyDrink);
+      await tester.pumpWidget(createSmartLogScreen(state));
+      await tester.enterText(find.byType(TextField), 'two glasses of water');
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('WE FOUND'), findsOneWidget);
+      expect(find.textContaining('Checkpoint 1'), findsNothing);
+    });
+
+    testWidgets('hides checkpoint card when all checkpoints are done', (
+      tester,
+    ) async {
+      final state = AppState();
+      await tester.pump(const Duration(milliseconds: 100));
+      state.entries.clear();
+      state.addDrinkEntry(
+        DrinkEntry(
+          id: 'full',
+          name: 'Water',
+          icon: 'water_drop',
+          oz: state.goalOz,
+          hydration: state.goalOz,
+          time: DateTime.now(),
+          source: 'Quick add',
+        ),
+      );
+      await tester.pumpWidget(createSmartLogScreen(state));
+      await tester.enterText(find.byType(TextField), 'two glasses of water');
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(state.milestonesComplete, isTrue);
+      expect(find.textContaining('Checkpoint '), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+    });
 
     testWidgets('tapping sample chips sets AI text', (
       WidgetTester tester,
@@ -161,7 +219,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(state.aiText, 'a venti oat latte');
-      expect(find.text("Here's what I got"), findsOneWidget);
+      expect(find.text('WE FOUND'), findsOneWidget);
     });
 
     testWidgets('does not render simulated voice or photo controls', (
@@ -177,38 +235,37 @@ void main() {
       expect(find.byIcon(Icons.photo_camera_rounded), findsNothing);
     });
 
+    testWidgets('tapping arrow send button and Log button confirms AI log', (
+      WidgetTester tester,
+    ) async {
+      final state = AppState();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.pumpWidget(createSmartLogScreen(state));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final textField = find.byType(TextField);
+      await tester.enterText(textField, '500 ml sparkling water');
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final sendBtn = find.byIcon(Icons.arrow_upward_rounded);
+      await tester.tap(sendBtn);
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final logAllBtn = _logButton();
+      expect(logAllBtn, findsOneWidget);
+      await tester.ensureVisible(logAllBtn);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(logAllBtn);
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(state.currentScreen, 'home');
+      expect(state.entries.any((e) => e.name == 'Sparkling water'), true);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
     testWidgets(
-      'tapping arrow send button and Log all drinks confirms AI log',
-      (WidgetTester tester) async {
-        final state = AppState();
-        await tester.pump(const Duration(milliseconds: 100));
-
-        await tester.pumpWidget(createSmartLogScreen(state));
-        await tester.pump(const Duration(milliseconds: 100));
-
-        final textField = find.byType(TextField);
-        await tester.enterText(textField, '500 ml sparkling water');
-        await tester.pump(const Duration(milliseconds: 100));
-
-        final sendBtn = find.byIcon(Icons.arrow_upward_rounded);
-        await tester.tap(sendBtn);
-        await tester.pump(const Duration(milliseconds: 100));
-
-        final logAllBtn = find.text('Log all drinks');
-        expect(logAllBtn, findsOneWidget);
-        await tester.ensureVisible(logAllBtn);
-        await tester.pump(const Duration(milliseconds: 100));
-        await tester.tap(logAllBtn);
-        await tester.pump(const Duration(milliseconds: 100));
-
-        expect(state.currentScreen, 'home');
-        expect(state.entries.any((e) => e.name == 'Sparkling water'), true);
-        await tester.pump(const Duration(seconds: 2));
-      },
-    );
-
-    testWidgets(
-      'Log all drinks renders as a full-height gradient pill aligned with Clear',
+      'Log button renders as a full-height gradient pill aligned with Clear',
       (WidgetTester tester) async {
         await tester.binding.setSurfaceSize(const Size(800, 1200));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -223,7 +280,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
 
         final logAllInk = find.ancestor(
-          of: find.text('Log all drinks'),
+          of: _logButton(),
           matching: find.byType(Ink),
         );
         final clearButton = find.ancestor(
@@ -241,9 +298,9 @@ void main() {
           lessThanOrEqualTo(2.0),
         );
 
-        await tester.ensureVisible(find.text('Log all drinks'));
+        await tester.ensureVisible(_logButton());
         await tester.pump(const Duration(milliseconds: 100));
-        await tester.tap(find.text('Log all drinks'));
+        await tester.tap(_logButton());
         await tester.pump(const Duration(milliseconds: 100));
 
         expect(state.currentScreen, 'home');

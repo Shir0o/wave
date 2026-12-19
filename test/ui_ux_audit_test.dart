@@ -17,6 +17,10 @@ import 'package:wave/theme/app_theme.dart';
 
 import 'mock_health.dart';
 
+Finder _logButton() => find.byWidgetPredicate(
+  (w) => w is Text && RegExp(r'^Log \d+ oz$').hasMatch(w.data ?? ''),
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   mockPlatformChannels();
@@ -190,6 +194,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'isDarkTheme': theme.isDark,
         'hasCompletedOnboarding': true,
+        'loggingMode': 'everyDrink',
       });
 
       await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -302,7 +307,7 @@ void main() {
         final entriesBeforeAiLog = state.entries.length;
         final logAllFinder = find.descendant(
           of: find.byType(SmartLogScreen),
-          matching: find.text('Log all drinks'),
+          matching: _logButton(),
         );
         await tester.ensureVisible(logAllFinder);
         await tester.pump();
@@ -316,27 +321,17 @@ void main() {
         await tester.tap(_navTab('Reminders'));
         await audit.step('08_reminders');
         expect(state.currentScreen, 'reminders');
-        expect(find.text('SCHEDULED TIMES'), findsOneWidget);
+        expect(find.text('CHECKPOINT TARGETS'), findsOneWidget);
 
-        // 09 - Active hours dialog.
+        // 09 - Wake time picker launched from the Wake tile.
         await tester.tap(
           find.descendant(
             of: find.byType(RemindersScreen),
-            matching: find.text('Active hours'),
-          ),
-        );
-        await audit.step('09_active_hours_dialog');
-        expect(find.byType(AlertDialog), findsOneWidget);
-
-        // 10 - Wake time picker launched from the dialog.
-        await tester.tap(
-          find.descendant(
-            of: find.byType(AlertDialog),
-            matching: find.text('Wake Time'),
+            matching: find.text('WAKE'),
           ),
         );
         await audit.step(
-          '10_wake_time_picker',
+          '09_wake_time_picker',
           settle: const Duration(milliseconds: 600),
         );
         expect(find.byType(TimePickerDialog), findsOneWidget);
@@ -347,36 +342,17 @@ void main() {
           ),
         );
         await _pumpFrames(tester, const Duration(milliseconds: 400));
-        await tester.tap(
-          find.descendant(
-            of: find.byType(AlertDialog),
-            matching: find.text('Done'),
-          ),
-        );
-        await _pumpFrames(tester, const Duration(milliseconds: 400));
 
-        // 11 - Interval stepper.
-        final intervalBefore = state.reminderInterval;
+        // 10 - Spread-across-my-day switch.
+        final spreadBefore = state.spreadMilestones;
         await tester.tap(
           find.descendant(
             of: find.byType(RemindersScreen),
-            matching: find.byIcon(Icons.add),
+            matching: find.byType(Switch),
           ),
         );
-        await audit.step('11_reminders_interval');
-        expect(state.reminderInterval, intervalBefore + 15);
-
-        // 12 - Adaptive reminders switch.
-        await tester.tap(
-          find
-              .descendant(
-                of: find.byType(RemindersScreen),
-                matching: find.byType(Switch),
-              )
-              .first,
-        );
-        await audit.step('12_adaptive_reminders_off');
-        expect(state.adaptiveReminders, isFalse);
+        await audit.step('10_spread_toggle');
+        expect(state.spreadMilestones, !spreadBefore);
 
         // 13 - Primary tab: trends.
         await tester.tap(_navTab('Trends'));
@@ -421,7 +397,7 @@ void main() {
         await tester.tap(otherAppFinder);
         await audit.step('16_fitbit_dialog');
         expect(find.byType(AlertDialog), findsOneWidget);
-        expect(find.textContaining('Not available yet'), findsOneWidget);
+        expect(find.textContaining('Not available yet'), findsNWidgets(2));
 
         // 17 - Close placeholder dialog and confirm status stays unavailable.
         await tester.tap(
@@ -443,7 +419,7 @@ void main() {
         await tester.tap(replayFinder);
         await audit.step('18_onboarding');
         expect(state.currentScreen, 'onboard');
-        expect(find.text('Ride your\nhydration wave.'), findsOneWidget);
+        expect(find.text('Ride your hydration wave.'), findsOneWidget);
 
         // 19 - Onboarding goal stepper.
         final goalBefore = state.onbGoal;
@@ -454,7 +430,7 @@ void main() {
           ),
         );
         await audit.step('19_onboarding_goal');
-        expect(state.onbGoal, goalBefore + 8);
+        expect(state.onbGoal, goalBefore + 4);
 
         // 20 - Onboarding Health Connect consent switch.
         await tester.tap(

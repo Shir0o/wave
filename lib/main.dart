@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:wave/screens/home_screen.dart';
 import 'package:wave/screens/onboarding_screen.dart';
 import 'package:wave/screens/reminders_screen.dart';
+import 'package:wave/screens/setup_screen.dart';
 import 'package:wave/screens/smart_log_screen.dart';
 import 'package:wave/screens/sync_screen.dart';
 import 'package:wave/screens/trends_screen.dart';
@@ -49,6 +50,9 @@ class MainNavigationWrapper extends StatelessWidget {
     if (state.currentScreen == 'onboard') {
       return const OnboardingScreen();
     }
+    if (state.currentScreen == 'setup') {
+      return const SetupScreen();
+    }
 
     int activeIndex = 0;
     switch (state.currentScreen) {
@@ -67,6 +71,7 @@ class MainNavigationWrapper extends StatelessWidget {
       case 'log':
         activeIndex = 4;
         break;
+
       default:
         activeIndex = 0;
     }
@@ -197,7 +202,7 @@ class MainNavigationWrapper extends StatelessWidget {
                     context,
                     screenName: 'home',
                     icon: Icons.home_rounded,
-                    label: 'Home',
+                    label: 'Today',
                     theme: theme,
                     state: state,
                   ),

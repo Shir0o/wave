@@ -32,7 +32,7 @@ void main() {
         );
 
         // Verify page text
-        expect(find.text('Ride your\nhydration wave.'), findsOneWidget);
+        expect(find.text('Ride your hydration wave.'), findsOneWidget);
         expect(find.text('DAILY GOAL'), findsOneWidget);
         expect(find.text('100 oz'), findsOneWidget);
 
@@ -42,8 +42,8 @@ void main() {
         await tester.tap(plusFinder);
         await tester.pump();
 
-        expect(state.onbGoal, 108.0);
-        expect(find.text('108 oz'), findsOneWidget);
+        expect(state.onbGoal, 104.0);
+        expect(find.text('104 oz'), findsOneWidget);
 
         // Find the remove (minus) button and click it
         final minusFinder = find.byIcon(Icons.remove);
@@ -130,7 +130,39 @@ void main() {
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text('Ride your\nhydration wave.'), findsOneWidget);
+      expect(find.text('Ride your hydration wave.'), findsOneWidget);
+    });
+
+    testWidgets('Checkpoint selector shows N × size and updates state', (
+      WidgetTester tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final state = AppState();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(home: OnboardingScreen()),
+        ),
+      );
+      expect(
+        find.text('Tap once at each big checkpoint. No need to log every sip.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          "Most adults land between 75 and 125 oz. Go higher if you're active or it's hot.",
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('4 × 25 oz'), findsOneWidget);
+      await tester.tap(find.text('2×'));
+      await tester.pump();
+      expect(state.milestoneCount, 2);
+      expect(find.text('2 × 50 oz'), findsOneWidget);
+      await tester.tap(find.text('3×'));
+      await tester.pump();
+      expect(find.text('3 × 33 oz'), findsOneWidget);
     });
   });
 }

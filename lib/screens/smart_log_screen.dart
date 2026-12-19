@@ -5,6 +5,7 @@ import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
 import 'package:wave/theme/wave_theme.dart';
 import 'package:wave/utils/icon_helper.dart';
+import 'package:wave/utils/milestones.dart';
 import 'package:wave/widgets/wave_primary_button.dart';
 
 class SmartLogScreen extends StatefulWidget {
@@ -98,7 +99,7 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Smart log',
+                          'Log an exact amount',
                           style: waveText(
                             fontSize: 22,
                             fontWeight: FontWeight.w600,
@@ -106,7 +107,7 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
                           ),
                         ),
                         Text(
-                          'Just describe your drink',
+                          'For anything off-plan. It counts toward your next checkpoint.',
                           style: waveText(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -206,7 +207,7 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
               ],
               // Chips Trigger Header
               Text(
-                'TRY SAYING',
+                'TRY',
                 style: waveText(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -270,6 +271,7 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
   }
 
   Widget _buildResultCard(AppState state, AppThemeColors theme) {
+    final added = state.aiResult!.hydration.round();
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       padding: const EdgeInsets.all(18.0),
@@ -299,7 +301,7 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        "Here's what I got",
+                        'WE FOUND',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: waveText(
@@ -406,15 +408,43 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
           ),
           const SizedBox(height: 12),
           // Total sum label
-          Text(
-            '${state.aiResult!.oz.round()} oz total · counts as +${state.aiResult!.hydration.round()} oz water',
-            textAlign: TextAlign.center,
-            style: waveText(
-              fontSize: 13,
-              color: theme.text2,
-              fontWeight: FontWeight.w500,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Total',
+                style: waveText(
+                  fontSize: 14,
+                  color: theme.text2,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                '+$added oz',
+                style: waveText(
+                  fontSize: 18,
+                  color: theme.text,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
+          if (state.aiResult!.oz.round() != added)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '${state.aiResult!.oz.round()} oz poured · counts as +$added oz water',
+                style: waveText(
+                  fontSize: 12,
+                  color: theme.text3,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          if (_showCheckpoint(state)) ...[
+            const SizedBox(height: 12),
+            _buildCheckpointCard(state, theme, state.aiResult!.hydration),
+          ],
           const SizedBox(height: 14),
           Row(
             children: [
@@ -447,7 +477,7 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
               Expanded(
                 flex: 2,
                 child: WavePrimaryButton(
-                  label: 'Log all drinks',
+                  label: 'Log $added oz',
                   onPressed: () => state.confirmAiLog(),
                   gradientColors: [theme.brandGradStart, theme.brandGradEnd],
                   borderRadius: BorderRadius.circular(20),
@@ -466,6 +496,86 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  bool _showCheckpoint(AppState state) =>
+      state.loggingMode == LoggingMode.milestones && !state.milestonesComplete;
+
+  /// Shows how the parsed amount moves the next checkpoint.
+  Widget _buildCheckpointCard(
+    AppState state,
+    AppThemeColors theme,
+    double addedOz,
+  ) {
+    final index = state.nextMilestoneIndex;
+    final threshold = state.milestoneThresholdsOz[index];
+    final soFar = state.totalConsumedToday;
+    final total = soFar + addedOz;
+    final toGo = (threshold - total).ceil();
+    final reached = toGo <= 0;
+    final progress = (total / threshold).clamp(0.0, 1.0);
+    final detail =
+        '${soFar.round()} oz so far + ${addedOz.round()} oz = ${total.round()} oz. '
+        '${reached ? 'This reaches the checkpoint.' : 'Finish $toGo oz more to hit it.'}';
+    return Semantics(
+      container: true,
+      label: 'Checkpoint ${index + 1}, ${threshold.round()} ounces. $detail',
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: theme.surfaceTint,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Checkpoint ${index + 1} · ${threshold.round()} oz',
+                    style: waveText(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: theme.text,
+                    ),
+                  ),
+                  Text(
+                    reached ? 'Reached' : '$toGo oz to go',
+                    style: waveText(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: theme.accent2,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 10,
+                  backgroundColor: theme.divider,
+                  valueColor: AlwaysStoppedAnimation(theme.accent),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                detail,
+                style: waveText(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: theme.text2,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

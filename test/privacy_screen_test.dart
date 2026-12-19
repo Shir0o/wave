@@ -87,4 +87,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PrivacyScreen), findsNothing);
   });
+
+  testWidgets('PrivacyScreen back button is a 44px target', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final state = AppState();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppState>.value(
+        value: state,
+        child: const MaterialApp(home: PrivacyScreen()),
+      ),
+    );
+    final size = tester.getSize(find.byTooltip('Back'));
+    expect(size.width, greaterThanOrEqualTo(44));
+    expect(size.height, greaterThanOrEqualTo(44));
+  });
 }

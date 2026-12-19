@@ -16,10 +16,6 @@ class SyncScreen extends StatelessWidget {
         ? AppThemeColors.dark
         : AppThemeColors.light;
 
-    // Health Connect Card Colors
-    final connCardBg = state.healthConnectConnected
-        ? [theme.brandGradStart, theme.brandGradEnd]
-        : [theme.gradMutedStart, theme.gradMutedEnd];
     final connLabel = state.healthConnectConnected
         ? 'Connected & syncing'
         : 'Not connected';
@@ -34,7 +30,7 @@ class SyncScreen extends StatelessWidget {
             children: [
               // Header
               Text(
-                'Health Connect',
+                'Sync',
                 style: waveText(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
@@ -44,118 +40,124 @@ class SyncScreen extends StatelessWidget {
               const SizedBox(height: 16),
               // Health Connect status card
               Container(
+                padding: const EdgeInsets.all(20.0),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: connCardBg,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: theme.surface,
                   borderRadius: BorderRadius.circular(28),
                   boxShadow: [
                     BoxShadow(
-                      color: state.healthConnectConnected
-                          ? const Color(0xFF1F8FD0).withOpacity(0.28)
-                          : theme.shadow,
-                      blurRadius: 30,
-                      offset: const Offset(0, 14),
+                      color: theme.shadow,
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: theme.surfaceSoft,
+                          ),
+                          child: Icon(
+                            Icons.favorite_rounded,
+                            color: theme.accent2,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 50,
-                                height: 50,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white.withOpacity(0.22),
-                                ),
-                                child: const Icon(
-                                  Icons.favorite_rounded,
-                                  color: Colors.white,
-                                  size: 26,
+                              Text(
+                                'Health Connect',
+                                style: waveText(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.text,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Health Connect',
-                                    style: waveText(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  Text(
-                                    connLabel,
-                                    style: waveText(
-                                      fontSize: 13,
-                                      color: Colors.white.withOpacity(0.95),
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ],
+                              Text(
+                                connLabel,
+                                style: waveText(
+                                  fontSize: 13,
+                                  color: state.healthConnectConnected
+                                      ? theme.accent2
+                                      : theme.text2,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ],
                           ),
-                          Switch(
-                            value: state.healthConnectConnected,
-                            onChanged: (val) => state.toggleHealthConnect(),
-                            activeColor: Colors.white,
-                            activeTrackColor: Colors.white.withOpacity(0.35),
-                            inactiveThumbColor: Colors.white,
-                            inactiveTrackColor: Colors.white.withOpacity(0.35),
-                          ),
-                        ],
+                        ),
+                        Switch(
+                          value: state.healthConnectConnected,
+                          onChanged: (val) => state.toggleHealthConnect(),
+                          activeColor: Colors.white,
+                          activeTrackColor: theme.accent,
+                          inactiveThumbColor: Colors.white,
+                          inactiveTrackColor: theme.trackOff,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Each milestone saves as one water entry. Exact logs '
+                      'save as they are.',
+                      style: waveText(
+                        fontSize: 13,
+                        color: theme.text2,
+                        fontWeight: FontWeight.w500,
+                        height: 1.4,
                       ),
-                      const SizedBox(height: 16),
-                      Divider(color: Colors.white.withOpacity(0.2), height: 1),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
+                    ),
+                    const SizedBox(height: 14),
+                    Divider(color: theme.divider2, height: 1),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Text(
                             'Last sync · ${state.lastSyncStr}',
                             style: waveText(
                               fontSize: 13,
-                              color: Colors.white.withOpacity(0.95),
-                              fontWeight: FontWeight.w400,
+                              color: theme.text2,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                          ElevatedButton.icon(
-                            onPressed: state.healthConnectConnected
-                                ? () => state.syncNow()
-                                : null,
-                            icon: const Icon(Icons.sync_rounded, size: 17),
-                            label: const Text('Sync now'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: theme.surface,
-                              foregroundColor: state.healthConnectConnected
-                                  ? theme.accent2
-                                  : theme.text3,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
+                        ),
+                        ElevatedButton.icon(
+                          onPressed: state.healthConnectConnected
+                              ? () => state.syncNow()
+                              : null,
+                          icon: const Icon(Icons.sync_rounded, size: 17),
+                          label: const Text('Sync now'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.surfaceSoft,
+                            foregroundColor: state.healthConnectConnected
+                                ? theme.accent2
+                                : theme.text3,
+                            elevation: 0,
+                            minimumSize: const Size(48, 44),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
@@ -292,7 +294,9 @@ class SyncScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                statusText,
+                                statusText == 'Not available'
+                                    ? 'Not available yet'
+                                    : statusText,
                                 style: waveText(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -331,46 +335,30 @@ class SyncScreen extends StatelessWidget {
               _buildDataTile(
                 context,
                 theme: theme,
-                icon: Icons.delete_forever_rounded,
-                title: 'Delete all data',
-                subtitle: 'Erase all logs, settings, and encryption key',
-                onTap: () => _confirmDeleteAll(context, state, theme),
+                icon: Icons.privacy_tip_rounded,
+                title: 'Privacy Policy',
+                subtitle: 'Notice at Collection',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PrivacyScreen()),
+                ),
               ),
               const SizedBox(height: 8),
               _buildDataTile(
                 context,
                 theme: theme,
-                icon: Icons.privacy_tip_rounded,
-                title: 'Privacy Policy',
-                subtitle: 'Privacy Policy and Notice at Collection',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const PrivacyScreen()),
-                ),
+                icon: Icons.replay_rounded,
+                title: 'Replay setup',
+                subtitle: 'Change goal and checkpoints from the start',
+                onTap: () => state.navigateTo('onboard'),
               ),
-              const SizedBox(height: 16),
-              // Replay setup button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => state.navigateTo('onboard'),
-                  icon: Icon(
-                    Icons.replay_rounded,
-                    color: theme.text2,
-                    size: 19,
-                  ),
-                  label: const Text('Replay setup'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.surface,
-                    foregroundColor: theme.text2,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    side: BorderSide.none,
-                    shadowColor: theme.shadow,
-                  ),
-                ),
+              const SizedBox(height: 8),
+              _buildDataTile(
+                context,
+                theme: theme,
+                icon: Icons.delete_forever_rounded,
+                title: 'Delete all data',
+                subtitle: 'Erase all logs, settings, and encryption key',
+                onTap: () => _confirmDeleteAll(context, state, theme),
               ),
               const SizedBox(height: 20),
             ],

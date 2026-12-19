@@ -6,6 +6,7 @@ import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
 import 'package:wave/theme/wave_theme.dart';
 import 'package:wave/utils/icon_helper.dart';
+import 'package:wave/utils/milestones.dart' as ms;
 import 'package:wave/widgets/wave_painter.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -25,6 +26,17 @@ class _HomeScreenState extends State<HomeScreen> {
         ? AppThemeColors.dark
         : AppThemeColors.light;
 
+    if (state.loggingMode == ms.LoggingMode.milestones) {
+      return _MilestoneToday(state: state, theme: theme);
+    }
+    return _buildEveryDrink(context, state, theme);
+  }
+
+  Widget _buildEveryDrink(
+    BuildContext context,
+    AppState state,
+    AppThemeColors theme,
+  ) {
     final todayConsumed = state.totalConsumedToday;
     final fillPercentage = (todayConsumed / state.goalOz).clamp(0.0, 1.0);
     final beginVal = _prevConsumed;
@@ -688,5 +700,418 @@ class _HomeScreenState extends State<HomeScreen> {
       ozController.dispose();
       hydrationController.dispose();
     }
+  }
+}
+
+/// Milestone-mode Today screen: one tap per checkpoint instead of per drink.
+class _MilestoneToday extends StatelessWidget {
+  const _MilestoneToday({required this.state, required this.theme});
+
+  final AppState state;
+  final AppThemeColors theme;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = state.milestoneCount;
+    final done = state.milestonesDone;
+    final complete = state.milestonesComplete;
+    final goal = state.goalOz.round();
+    final drank = state.totalConsumedToday.round();
+    final size = state.milestoneSizeOz.round();
+    final thresholds = state.milestoneThresholdsOz;
+    final hits = state.milestoneHitTimesToday;
+    final targets = state.milestoneTargetLabels;
+    final hasMilestoneEntry = state.entries.any(
+      (e) => e.source == ms.milestoneSource && _isToday(e.time),
+    );
+
+    return Scaffold(
+      backgroundColor: theme.bg,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 96),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _header(),
+              const SizedBox(height: 14),
+              _summaryCard(total, done, complete, goal, drank, size),
+              const SizedBox(height: 14),
+              _logButton(complete, size),
+              const SizedBox(height: 14),
+              Text(
+                'CHECKPOINTS',
+                style: waveText(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.8,
+                  color: theme.text3,
+                ),
+              ),
+              const SizedBox(height: 6),
+              for (var i = 0; i < total; i++) ...[
+                _checkpointRow(
+                  i,
+                  done,
+                  thresholds[i].round(),
+                  i < hits.length ? ms.formatClock(hits[i]) : null,
+                  targets[i],
+                ),
+                const SizedBox(height: 6),
+              ],
+              const SizedBox(height: 6),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: hasMilestoneEntry
+                        ? () => state.undoLastMilestone()
+                        : null,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: theme.accent2,
+                    ),
+                    child: Text(
+                      'Undo last',
+                      style: waveText(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => state.navigateTo('log'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: theme.accent2,
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: Text(
+                      'Log an exact amount',
+                      style: waveText(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static bool _isToday(DateTime t) {
+    final n = DateTime.now();
+    return t.year == n.year && t.month == n.month && t.day == n.day;
+  }
+
+  Widget _header() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                DateFormat('EEEE, MMM d').format(DateTime.now()),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: waveText(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: theme.text3,
+                ),
+              ),
+              Text(
+                'Today',
+                style: waveText(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  color: theme.text,
+                ),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: state.isDarkTheme
+              ? 'Switch to light mode'
+              : 'Switch to dark mode',
+          onPressed: () => state.toggleTheme(),
+          icon: Icon(
+            state.isDarkTheme
+                ? Icons.light_mode_rounded
+                : Icons.dark_mode_rounded,
+            color: theme.accent2,
+            size: 22,
+          ),
+          style: IconButton.styleFrom(
+            backgroundColor: theme.surface,
+            fixedSize: const Size(44, 44),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Semantics(
+          button: true,
+          label: 'Daily goal ${state.goalOz.round()} oz, change',
+          excludeSemantics: true,
+          child: Material(
+            color: theme.surface,
+            shape: const StadiumBorder(),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => state.navigateTo('setup'),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 14, right: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Goal ${state.goalOz.round()} oz',
+                        style: waveText(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: theme.text2,
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: theme.text2,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _summaryCard(
+    int total,
+    int done,
+    bool complete,
+    int goal,
+    int drank,
+    int size,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: theme.shadow,
+            blurRadius: 30,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Semantics(
+            image: true,
+            label: '$drank of $goal ounces',
+            child: ExcludeSemantics(
+              child: Container(
+                width: 88,
+                height: 156,
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  border: Border.all(color: theme.accent2, width: 3),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  verticalDirection: VerticalDirection.up,
+                  children: [
+                    for (var i = 0; i < total; i++) ...[
+                      if (i > 0) const SizedBox(height: 4),
+                      Expanded(
+                        child: DecoratedBox(
+                          key: ValueKey(
+                            i < done ? 'segment-filled' : 'segment-empty',
+                          ),
+                          decoration: BoxDecoration(
+                            color: i < done ? theme.accent : theme.surfaceSoft,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 22),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: '$drank',
+                    style: waveText(
+                      fontSize: 44,
+                      fontWeight: FontWeight.w700,
+                      color: theme.text,
+                      height: 1.0,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: ' oz',
+                        style: waveText(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w500,
+                          color: theme.text2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'of $goal oz',
+                  style: waveText(fontSize: 15, color: theme.text2),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '$done of $total milestones',
+                  style: waveText(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: theme.accent2,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  complete
+                      ? 'Goal reached. Nice work.'
+                      : 'Next: finish $size oz, then tap once.',
+                  style: waveText(
+                    fontSize: 14,
+                    color: theme.text3,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _logButton(bool complete, int size) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: complete ? null : () => state.logMilestone(),
+        icon: const Icon(Icons.water_drop_rounded, size: 26),
+        label: Text(
+          complete ? 'All milestones hit' : 'I finished $size oz',
+          style: waveText(fontSize: 20, fontWeight: FontWeight.w600),
+        ),
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size.fromHeight(68),
+          backgroundColor: theme.accentDeep,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: theme.text3,
+          disabledForegroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _checkpointRow(
+    int i,
+    int done,
+    int thresholdOz,
+    String? hitTime,
+    String target,
+  ) {
+    final hit = i < done;
+    final next = i == done;
+    final ring = hit || next ? theme.accent2 : theme.text3;
+    final meta = hit
+        ? (hitTime ?? 'Done')
+        : next
+        ? 'Up next · by $target'
+        : 'by $target';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: next
+            ? theme.surface
+            : hit
+            ? theme.surfaceSoft
+            : theme.surfaceTint,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: hit ? theme.accent2 : theme.surface,
+              border: Border.all(color: ring, width: 2),
+            ),
+            child: hit
+                ? Icon(
+                    Icons.check_rounded,
+                    size: 16,
+                    color: theme.surface,
+                    semanticLabel: 'Done',
+                  )
+                : Text(
+                    '${i + 1}',
+                    style: waveText(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: next ? theme.accent2 : theme.text3,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              '$thresholdOz oz',
+              style: waveText(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: theme.text,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              meta,
+              textAlign: TextAlign.end,
+              style: waveText(fontSize: 14, color: theme.text2),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

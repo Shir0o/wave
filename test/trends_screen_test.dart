@@ -63,84 +63,96 @@ void main() {
       ]);
     }
 
-    testWidgets('Renders TrendsScreen with proper stats and charts', (
-      WidgetTester tester,
-    ) async {
+    Future<AppState> pump(WidgetTester tester, {bool clear = false}) async {
       final state = AppState();
-      seedEntries(state);
+      await tester.pump();
+      if (clear) state.entries.clear();
+      return state;
+    }
 
+    Future<void> show(WidgetTester tester, AppState state) async {
+      await tester.binding.setSurfaceSize(const Size(500, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         ChangeNotifierProvider<AppState>.value(
           value: state,
           child: const MaterialApp(home: TrendsScreen()),
         ),
       );
+      await tester.pump();
+    }
 
-      // Verify headers
+    testWidgets('renders stat tiles, checkpoint grid and timing sections', (
+      tester,
+    ) async {
+      final state = await pump(tester);
+      seedEntries(state);
+      await show(tester, state);
+
       expect(find.text('Trends'), findsOneWidget);
-      expect(find.text('STREAK'), findsOneWidget);
-      expect(find.text('GOALS HIT'), findsOneWidget);
-      expect(find.text('DAILY AVG'), findsOneWidget);
-      expect(find.text('BEST DAY'), findsOneWidget);
-
-      // Verify mock streak number
-      expect(find.text('4'), findsOneWidget);
-      expect(find.text(' days'), findsOneWidget);
-
-      // Verify "This week" chart is present
-      expect(find.text('This week'), findsOneWidget);
-      expect(find.text('Mon'), findsOneWidget);
-      expect(find.text('Tue'), findsOneWidget);
-      expect(find.text('Today'), findsOneWidget);
-    });
-
-    testWidgets('Weekly chart bars share a common bottom baseline', (
-      WidgetTester tester,
-    ) async {
-      final state = AppState();
-      seedEntries(state);
-
-      await tester.pumpWidget(
-        ChangeNotifierProvider<AppState>.value(
-          value: state,
-          child: const MaterialApp(home: TrendsScreen()),
-        ),
-      );
-      // Let the mock week data load and the 600ms bar animation finish.
-      await tester.pumpAndSettle();
-
-      // Default mock data: Mon/Tue empty, Wed-Sat full, Today partial.
-      expect(state.weeklyHydrationData, [
-        0.0,
-        0.0,
-        100.0,
-        100.0,
-        100.0,
-        100.0,
-        34.0,
-      ]);
-
-      final bars = find.descendant(
-        of: find.byType(FractionallySizedBox),
-        matching: find.byType(Container),
-      );
-      expect(bars, findsNWidgets(7));
-
-      final rects = List.generate(7, (i) => tester.getRect(bars.at(i)));
-
-      // Every bar - empty, partial and full - must rest on the same baseline.
-      final baseline = rects.first.bottom;
-      for (var i = 0; i < rects.length; i++) {
-        expect(
-          rects[i].bottom,
-          moreOrLessEquals(baseline, epsilon: 0.5),
-          reason: 'Bar $i must sit on the chart bottom baseline',
-        );
+      for (final k in ['STREAK', 'HIT', 'AVG', 'BEST']) {
+        expect(find.text(k), findsOneWidget);
       }
-
-      // Height must still reflect the underlying value.
-      expect(rects[2].height, greaterThan(rects[6].height)); // full > partial
-      expect(rects[6].height, greaterThan(rects[0].height)); // partial > empty
+      expect(find.text('CHECKPOINTS HIT'), findsOneWidget);
+      expect(find.text('USUAL TIME YOU HIT EACH ONE'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
+      // Daily oz come from the real weekly data.
+      for (final v in state.weeklyHydrationData.toSet()) {
+        expect(find.text('${v.round()} oz'), findsWidgets);
+      }
+      expect(find.text('this week'), findsOneWidget);
     });
+
+    testWidgets('shows honest empty state with no data', (tester) async {
+      final state = await pump(tester, clear: true);
+      await show(tester, state);
+
+      expect(find.text('0/28'), findsOneWidget);
+      expect(find.text('—'), findsNWidgets(state.milestoneCount));
+      expect(find.textContaining('min late'), findsNothing);
+      expect(find.textContaining('On time'), findsNothing);
+      expect(find.textContaining('slips most'), findsNothing);
+      expect(find.text(state.hydrationInsight), findsOneWidget);
+    });
+
+    testWidgets(
+      'reports usual hit time, lateness and the slipping checkpoint',
+      (tester) async {
+        final state = await pump(tester, clear: true);
+        final now = DateTime.now();
+        final yesterday = DateTime(now.year, now.month, now.day - 1);
+        final target0 = state.milestoneTargetMinutes[0];
+        final target1 = state.milestoneTargetMinutes[1];
+        void drink(String id, int minutes, double oz) {
+          state.entries.add(
+            DrinkEntry(
+              id: id,
+              name: 'Water',
+              icon: 'water_drop',
+              oz: oz,
+              hydration: oz,
+              time: yesterday.add(Duration(minutes: minutes)),
+              source: 'Quick add',
+            ),
+          );
+        }
+
+        drink('a', target0, state.milestoneSizeOz); // on time
+        drink('b', target1 + 40, state.milestoneSizeOz); // 40 min late
+        await show(tester, state);
+
+        expect(find.text('On time'), findsOneWidget);
+        expect(find.text('40 min late'), findsOneWidget);
+        expect(find.text('—'), findsNWidgets(state.milestoneCount - 2));
+        expect(
+          find.text(
+            'The ${state.milestoneThresholdsOz[1].round()} oz checkpoint slips '
+            'most — it usually lands 40 min late.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('2/28'), findsOneWidget);
+      },
+    );
   });
 }

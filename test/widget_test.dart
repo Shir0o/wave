@@ -27,7 +27,10 @@ void main() {
 
   group('WaveApp Integration Tests', () {
     setUp(() {
-      SharedPreferences.setMockInitialValues({'hasCompletedOnboarding': true});
+      SharedPreferences.setMockInitialValues({
+        'hasCompletedOnboarding': true,
+        'loggingMode': 'everyDrink',
+      });
     });
 
     testWidgets('WaveApp full flow integration test', (
@@ -91,7 +94,7 @@ void main() {
       await tester.tap(remindersTabFinder);
       await tester.pump(const Duration(milliseconds: 200));
       expect(state.currentScreen, 'reminders');
-      expect(find.text('Next scheduled time: None'), findsOneWidget);
+      expect(find.text('CHECKPOINT TARGETS'), findsOneWidget);
 
       // 5. Navigate to Trends screen
       final trendsTabFinder = find.text('Trends');
@@ -107,7 +110,7 @@ void main() {
       await tester.tap(syncTabFinder);
       await tester.pump(const Duration(milliseconds: 200));
       expect(state.currentScreen, 'sync');
-      expect(find.text('Health Connect'), findsNWidgets(2));
+      expect(find.text('Health Connect'), findsWidgets);
 
       // 7. Click central FAB to open Smart Log screen
       final fabFinder = find.byIcon(Icons.auto_awesome_rounded);
@@ -115,7 +118,7 @@ void main() {
       await tester.tap(fabFinder);
       await tester.pump(const Duration(milliseconds: 200));
       expect(state.currentScreen, 'log');
-      expect(find.text('Just describe your drink'), findsOneWidget);
+      expect(find.text('Log an exact amount'), findsOneWidget);
       expect(find.text('Reminders'), findsOneWidget);
 
       // 8. Go back to Home

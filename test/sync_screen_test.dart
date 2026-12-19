@@ -34,7 +34,12 @@ void main() {
         );
 
         // Verify page layout
-        expect(find.text('Health Connect'), findsNWidgets(2));
+        expect(find.text('Sync'), findsOneWidget);
+        expect(find.text('Health Connect'), findsOneWidget);
+        expect(
+          find.textContaining('Each milestone saves as one water entry'),
+          findsOneWidget,
+        );
         expect(find.text('PERMISSIONS'), findsOneWidget);
         expect(find.text('OTHER APPS'), findsOneWidget);
         expect(find.text('Replay setup'), findsOneWidget);
@@ -108,12 +113,12 @@ void main() {
       final fitbitFinder = find.text('Fitbit');
       await tester.ensureVisible(fitbitFinder);
       expect(fitbitFinder, findsOneWidget);
-      expect(find.text('Not available'), findsNWidgets(1));
+      expect(find.text('Not available yet'), findsOneWidget);
       await tester.tap(fitbitFinder);
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.textContaining('Not available yet'), findsOneWidget);
+      expect(find.textContaining('Not available yet'), findsNWidgets(2));
       expect(find.text('Connect'), findsNothing);
 
       await tester.tap(find.text('Close'));
