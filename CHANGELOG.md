@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/Shir0o/wave/compare/v1.3.3...v1.4.0) (2026-12-19)
+
+
+### Features
+
+* **privacy:** show first-launch notice and add entry correction (closes [#68](https://github.com/Shir0o/wave/issues/68)) ([#70](https://github.com/Shir0o/wave/issues/70)) ([6808f19](https://github.com/Shir0o/wave/commit/6808f1976fe093690085ab09cb81f2bae59ddef9))
+
 ## [1.3.3](https://github.com/Shir0o/wave/compare/v1.3.2...v1.3.3) (2026-12-18)
 
 
