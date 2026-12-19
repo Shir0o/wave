@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
 import 'package:wave/screens/home_screen.dart';
 import 'package:wave/state/app_state.dart';
+import 'package:wave/utils/milestones.dart' as ms;
 import 'package:wave/widgets/wave_painter.dart';
 import 'mock_health.dart';
 
@@ -15,7 +16,7 @@ void main() {
   testWidgets('Hero wave fills the screen width instead of collapsing to 0', (
     WidgetTester tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'loggingMode': 'everyDrink'});
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -37,7 +38,10 @@ void main() {
   testWidgets('Tapping a logged drink opens the edit dialog and saves', (
     WidgetTester tester,
   ) async {
-    SharedPreferences.setMockInitialValues({'hasCompletedOnboarding': true});
+    SharedPreferences.setMockInitialValues({
+      'hasCompletedOnboarding': true,
+      'loggingMode': 'everyDrink',
+    });
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -91,7 +95,10 @@ void main() {
   testWidgets('Edit dialog validates input and Cancel leaves the entry as is', (
     WidgetTester tester,
   ) async {
-    SharedPreferences.setMockInitialValues({'hasCompletedOnboarding': true});
+    SharedPreferences.setMockInitialValues({
+      'hasCompletedOnboarding': true,
+      'loggingMode': 'everyDrink',
+    });
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -146,5 +153,132 @@ void main() {
     expect(find.text('Edit drink'), findsNothing);
 
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  Future<AppState> pumpToday(
+    WidgetTester tester, {
+    double goal = 100,
+    bool dark = false,
+  }) async {
+    SharedPreferences.setMockInitialValues({
+      'hasCompletedOnboarding': true,
+      'goalOz': goal,
+      'isDarkTheme': dark,
+    });
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final state = AppState();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppState>.value(
+        value: state,
+        child: const MaterialApp(home: HomeScreen()),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    return state;
+  }
+
+  group('Milestone Today screen', () {
+    testWidgets('shows empty state with real values', (tester) async {
+      await pumpToday(tester);
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Goal 100 oz'), findsOneWidget);
+      expect(find.text('0 oz'), findsOneWidget);
+      expect(find.text('of 100 oz'), findsOneWidget);
+      expect(find.text('0 of 4 milestones'), findsOneWidget);
+      expect(find.text('Next: finish 25 oz, then tap once.'), findsOneWidget);
+      expect(find.text('I finished 25 oz'), findsOneWidget);
+      expect(find.text('CHECKPOINTS'), findsOneWidget);
+      expect(find.textContaining('Up next · by '), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsNothing);
+      expect(find.byKey(const ValueKey('segment-empty')), findsNWidgets(4));
+      expect(find.text("Today's drinks"), findsNothing);
+    });
+
+    testWidgets('tapping the big button logs one milestone', (tester) async {
+      final state = await pumpToday(tester);
+      await tester.tap(find.text('I finished 25 oz'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(state.milestonesDone, 1);
+      expect(find.text('1 of 4 milestones'), findsOneWidget);
+      expect(find.text('25 oz'), findsNWidgets(2)); // total + checkpoint row
+      expect(find.byKey(const ValueKey('segment-filled')), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('completing all milestones disables the button', (
+      tester,
+    ) async {
+      final state = await pumpToday(tester);
+      for (var i = 0; i < 4; i++) {
+        state.logMilestone();
+      }
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('All milestones hit'), findsOneWidget);
+      expect(find.text('Goal reached. Nice work.'), findsOneWidget);
+      expect(find.text('4 of 4 milestones'), findsOneWidget);
+      final button = tester.widget<ElevatedButton>(
+        find.ancestor(
+          of: find.text('All milestones hit'),
+          matching: find.byType(ElevatedButton),
+        ),
+      );
+      expect(button.onPressed, isNull);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('Undo last is disabled until a milestone is logged', (
+      tester,
+    ) async {
+      final state = await pumpToday(tester);
+      TextButton undo() => tester.widget<TextButton>(
+        find.ancestor(
+          of: find.text('Undo last'),
+          matching: find.byType(TextButton),
+        ),
+      );
+      expect(undo().onPressed, isNull);
+      state.logMilestone();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(undo().onPressed, isNotNull);
+      await tester.tap(find.text('Undo last'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(state.milestonesDone, 0);
+      expect(find.text('0 of 4 milestones'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('goal chip opens setup; exact amount opens smart log', (
+      tester,
+    ) async {
+      final state = await pumpToday(tester);
+      await tester.tap(find.text('Goal 100 oz'));
+      await tester.pump();
+      expect(state.currentScreen, 'setup');
+      await tester.ensureVisible(find.text('Log an exact amount'));
+      await tester.tap(find.text('Log an exact amount'));
+      await tester.pump();
+      expect(state.currentScreen, 'log');
+    });
+
+    testWidgets('respects milestone count and renders in dark mode', (
+      tester,
+    ) async {
+      final state = await pumpToday(tester, goal: 96, dark: true);
+      state.setMilestoneCount(3);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('0 of 3 milestones'), findsOneWidget);
+      expect(find.text('I finished 32 oz'), findsOneWidget);
+      expect(find.byKey(const ValueKey('segment-empty')), findsNWidgets(3));
+    });
+
+    testWidgets('every-drink mode keeps the drink list', (tester) async {
+      final state = await pumpToday(tester);
+      state.setLoggingMode(ms.LoggingMode.everyDrink);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text("Today's drinks"), findsOneWidget);
+      expect(find.text('I finished 25 oz'), findsNothing);
+    });
   });
 }

@@ -49,7 +49,7 @@ class AppState extends ChangeNotifier {
     },
     {
       'label': 'Write hydration',
-      'desc': 'Save your logs to Health Connect',
+      'desc': 'Save your milestones to Health Connect',
       'enabled': true,
     },
     {
@@ -357,6 +357,15 @@ class AppState extends ChangeNotifier {
   // Toggle Theme
   void toggleTheme() {
     _isDarkTheme = !_isDarkTheme;
+    _saveToPrefs();
+    notifyListeners();
+  }
+
+  // Set daily goal (oz), clamped to the same range as onboarding.
+  void setGoalOz(double oz) {
+    final clamped = oz.clamp(32.0, 200.0);
+    if (clamped == _goalOz) return;
+    _goalOz = clamped;
     _saveToPrefs();
     notifyListeners();
   }

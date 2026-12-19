@@ -88,8 +88,16 @@ class PrivacyScreen extends StatelessWidget {
                   IconButton(
                     tooltip: 'Back',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.arrow_back_rounded, color: theme.text),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    style: IconButton.styleFrom(
+                      backgroundColor: theme.surface,
+                      foregroundColor: theme.text,
+                      shadowColor: theme.shadow,
+                      elevation: 4,
+                      fixedSize: const Size(44, 44),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Privacy Policy',
@@ -122,7 +130,7 @@ class PrivacyScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: theme.surface,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(24),
                         boxShadow: [
                           BoxShadow(
                             color: theme.shadow,

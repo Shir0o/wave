@@ -6,11 +6,12 @@ Developed for **iOS** and **Android**.
 
 ## ✨ Features
 
+- 🎯 **Milestone Logging**: Split your daily goal into 2–4 equal checkpoints (e.g. 4 × 32 oz) and tap once per checkpoint instead of logging every sip. Targets spread between your wake and sleep times; undo the last tap; an every-drink mode is still available. See [docs/DESIGN.md](docs/DESIGN.md).
 - 🌊 **Immersive Wave Animation**: Dynamic dual-wave rendering reflecting your current progress, with custom rising and fading bubble animations.
-- 🤖 **Offline Smart Log**: An offline-ready regex-based natural language drink parser that extracts drink types, volumes (ml, l, oz, cups), and maps custom hydration coefficients (e.g., electrolytes hydrations are boosted, alcohol reduces progress).
-- 🔔 **Reminder Schedule**: Custom settings for sleep/wake windows and active hours to save your hydration reminder schedule (system notifications are not sent in this version).
-- 📊 **Trends Dashboard**: Weekly intake bar charts, streak milestones, goal counts, and hydration habit insights.
-- ❤️ **Health Connect Panel**: A hub showing connection states, permission controls, and partner app integrations.
+- 🤖 **Log an Exact Amount**: An offline regex-based natural language drink parser for off-plan drinks (ml, l, oz, cups) with custom hydration coefficients; exact logs count toward your next checkpoint.
+- 🔔 **Checkpoint Targets**: Wake/sleep times and a "spread across my day" option set when each checkpoint is due, shown on Today (system notifications are not sent in this version).
+- 📊 **Trends Dashboard**: Streak, weekly checkpoints hit, daily average, best day, your usual time for each checkpoint, and a hydration insight.
+- ❤️ **Health Connect Panel**: Opt-in sync (each milestone saves as one water entry), permission controls, and data export/delete.
 
 ---
 
