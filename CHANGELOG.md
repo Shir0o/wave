@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/Shir0o/wave/compare/v1.4.0...v1.4.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **privacy:** drop unused iOS HealthKit read and calorie scopes ([#69](https://github.com/Shir0o/wave/issues/69)) ([25165d0](https://github.com/Shir0o/wave/commit/25165d05e3c4effea3251dadafe384b16fddf4ce))
+
 ## [1.4.0](https://github.com/Shir0o/wave/compare/v1.3.3...v1.4.0) (2026-12-19)
 
 
