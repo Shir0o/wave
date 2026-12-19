@@ -263,6 +263,11 @@ class RemindersScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               // Scheduled Times list
+              if (state.reminders.isEmpty)
+                Text(
+                  'No reminder times scheduled yet.',
+                  style: waveText(fontSize: 14, color: theme.text3),
+                ),
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),

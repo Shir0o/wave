@@ -75,9 +75,9 @@ personal information from children under 13.
 
 ## Third-Party Integrations
 
-The Google Fit, Samsung Health, and Fitbit cards shown in Wave are
-placeholders and are labeled **Not available**. Wave does not currently send
-data to those services. Health Connect and Apple Health are used only when
+The Fitbit card shown in Wave is a
+placeholder and is labeled **Not available**. Wave does not currently send
+data to that service. Health Connect and Apple Health are used only when
 you explicitly opt in and grant permissions.
 
 ## Changes

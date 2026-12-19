@@ -18,7 +18,11 @@ void main() {
     testWidgets(
       'Renders RemindersScreen, toggles settings and scheduled rows',
       (WidgetTester tester) async {
+        SharedPreferences.setMockInitialValues({
+          'reminders': '[{"time":"8:00 AM","enabled":true}]',
+        });
         final state = AppState();
+        await tester.pump();
 
         await tester.pumpWidget(
           ChangeNotifierProvider<AppState>.value(
@@ -72,6 +76,22 @@ void main() {
         expect(state.reminders[0]['enabled'], !initialSecondRowEnabled);
       },
     );
+
+    testWidgets('Shows empty state when no reminders are scheduled', (
+      WidgetTester tester,
+    ) async {
+      final state = AppState();
+      await tester.pump();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(home: RemindersScreen()),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('No reminder times scheduled yet.'), findsOneWidget);
+    });
 
     testWidgets('Renders properly when no active reminders', (
       WidgetTester tester,

@@ -25,23 +25,13 @@ class AppState extends ChangeNotifier {
   String _wakeTime = '7:00 AM';
   String _sleepTime = '10:30 PM';
   int _reminderInterval = 90; // in minutes
-  List<Map<String, dynamic>> _reminders = [
-    {'time': '8:00 AM', 'enabled': true},
-    {'time': '9:30 AM', 'enabled': true},
-    {'time': '11:00 AM', 'enabled': true},
-    {'time': '1:00 PM', 'enabled': true},
-    {'time': '3:00 PM', 'enabled': false},
-    {'time': '5:30 PM', 'enabled': true},
-    {'time': '7:30 PM', 'enabled': true},
-  ];
+  List<Map<String, dynamic>> _reminders = [];
 
   // Health Connect & Other Apps settings
   bool _healthConnectConnected = false;
   String _lastSyncStr = 'never';
   // Partner integrations are placeholders until a live SDK is shipped.
   final List<Map<String, dynamic>> _otherApps = [
-    {'name': 'Google Fit', 'status': 'Not available'},
-    {'name': 'Samsung Health', 'status': 'Not available'},
     {'name': 'Fitbit', 'status': 'Not available'},
   ];
   List<Map<String, dynamic>> _permissions = _defaultPermissions();
@@ -301,15 +291,7 @@ class AppState extends ChangeNotifier {
     _wakeTime = '7:00 AM';
     _sleepTime = '10:30 PM';
     _reminderInterval = 90;
-    _reminders = [
-      {'time': '8:00 AM', 'enabled': true},
-      {'time': '9:30 AM', 'enabled': true},
-      {'time': '11:00 AM', 'enabled': true},
-      {'time': '1:00 PM', 'enabled': true},
-      {'time': '3:00 PM', 'enabled': false},
-      {'time': '5:30 PM', 'enabled': true},
-      {'time': '7:30 PM', 'enabled': true},
-    ];
+    _reminders = [];
     _healthConnectConnected = false;
     _hasCompletedOnboarding = false;
     _lastSyncStr = 'never';

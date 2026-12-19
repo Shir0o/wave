@@ -91,7 +91,7 @@ void main() {
       await tester.tap(remindersTabFinder);
       await tester.pump(const Duration(milliseconds: 200));
       expect(state.currentScreen, 'reminders');
-      expect(find.text('Next scheduled time: 8:00 AM'), findsOneWidget);
+      expect(find.text('Next scheduled time: None'), findsOneWidget);
 
       // 5. Navigate to Trends screen
       final trendsTabFinder = find.text('Trends');

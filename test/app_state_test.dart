@@ -258,8 +258,19 @@ void main() {
       expect(state.reminderInterval, 240);
     });
 
-    test('toggleReminderRow toggles enabled state of item', () {
+    test('reminders start empty instead of a fabricated schedule', () async {
       final state = AppState();
+      await Future.delayed(const Duration(milliseconds: 50));
+      expect(state.reminders, isEmpty);
+    });
+
+    test('toggleReminderRow toggles enabled state of item', () async {
+      SharedPreferences.setMockInitialValues({
+        'reminders':
+            '[{"time":"8:00 AM","enabled":true},{"time":"9:00 AM","enabled":true},{"time":"10:00 AM","enabled":true}]',
+      });
+      final state = AppState();
+      await Future.delayed(const Duration(milliseconds: 50));
       final initial = state.reminders[2]['enabled'];
       state.toggleReminderRow(2);
       expect(state.reminders[2]['enabled'], !initial);
@@ -532,8 +543,7 @@ void main() {
       final state = AppState();
       await Future.delayed(const Duration(milliseconds: 50));
 
-      expect(state.otherApps.length, 3);
-      expect(state.otherApps[0]['name'], 'Google Fit');
+      expect(state.otherApps.map((a) => a['name']), ['Fitbit']);
       for (final app in state.otherApps) {
         expect(app['status'], 'Not available');
         expect(app.containsKey('connected'), isFalse);

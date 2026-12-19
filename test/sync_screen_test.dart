@@ -105,11 +105,11 @@ void main() {
         ),
       );
 
-      final samsungHealthFinder = find.text('Samsung Health');
-      await tester.ensureVisible(samsungHealthFinder);
-      expect(samsungHealthFinder, findsOneWidget);
-      expect(find.text('Not available'), findsNWidgets(3));
-      await tester.tap(samsungHealthFinder);
+      final fitbitFinder = find.text('Fitbit');
+      await tester.ensureVisible(fitbitFinder);
+      expect(fitbitFinder, findsOneWidget);
+      expect(find.text('Not available'), findsNWidgets(1));
+      await tester.tap(fitbitFinder);
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsOneWidget);
