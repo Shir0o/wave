@@ -32,7 +32,6 @@ class AppState extends ChangeNotifier {
   String _lastSyncStr = 'never';
   // Partner integrations are placeholders until a live SDK is shipped.
   final List<Map<String, dynamic>> _otherApps = [
-    {'name': 'Google Fit', 'status': 'Not available'},
     {'name': 'Fitbit', 'status': 'Not available'},
   ];
   List<Map<String, dynamic>> _permissions = _defaultPermissions();

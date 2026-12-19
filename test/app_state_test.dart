@@ -543,9 +543,7 @@ void main() {
       final state = AppState();
       await Future.delayed(const Duration(milliseconds: 50));
 
-      expect(state.otherApps.length, 2);
-      expect(state.otherApps.map((a) => a['name']), ['Google Fit', 'Fitbit']);
-      expect(state.otherApps[0]['name'], 'Google Fit');
+      expect(state.otherApps.map((a) => a['name']), ['Fitbit']);
       for (final app in state.otherApps) {
         expect(app['status'], 'Not available');
         expect(app.containsKey('connected'), isFalse);

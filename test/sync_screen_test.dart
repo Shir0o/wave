@@ -108,7 +108,7 @@ void main() {
       final fitbitFinder = find.text('Fitbit');
       await tester.ensureVisible(fitbitFinder);
       expect(fitbitFinder, findsOneWidget);
-      expect(find.text('Not available'), findsNWidgets(2));
+      expect(find.text('Not available'), findsNWidgets(1));
       await tester.tap(fitbitFinder);
       await tester.pumpAndSettle();
 
