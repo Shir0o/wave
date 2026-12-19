@@ -53,7 +53,7 @@ const List<PolicySection> privacyPolicySections = [
   ),
   PolicySection(
     'Third-party integrations',
-    'The Google Fit, Samsung Health, and Fitbit cards are placeholders '
+    'The Google Fit and Fitbit cards are placeholders '
         'labeled Not available; Wave does not send data to those services. '
         'Health Connect and Apple Health are used only when you opt in.',
   ),
