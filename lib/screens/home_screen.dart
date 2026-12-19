@@ -499,69 +499,194 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: const Icon(Icons.delete_rounded, color: Colors.white),
       ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: theme.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: theme.shadow,
-              blurRadius: 14,
-              offset: const Offset(0, 4),
+      child: Semantics(
+        button: true,
+        label: 'Edit ${entry.name}',
+        child: GestureDetector(
+          onTap: () => _showEditDialog(context, state, entry, theme),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              color: theme.surface,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: theme.shadow,
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: theme.surfaceSoft,
-              ),
-              child: Icon(
-                getIconData(entry.icon),
-                color: theme.accent,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    entry.name,
-                    style: waveText(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: theme.text,
-                    ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.surfaceSoft,
                   ),
-                  Text(
-                    '$timeStr · ${entry.source}',
-                    style: waveText(
-                      fontSize: 12,
-                      color: theme.text3,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  child: Icon(
+                    getIconData(entry.icon),
+                    color: theme.accent,
+                    size: 22,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        entry.name,
+                        style: waveText(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: theme.text,
+                        ),
+                      ),
+                      Text(
+                        '$timeStr · ${entry.source}',
+                        style: waveText(
+                          fontSize: 12,
+                          color: theme.text3,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  '${entry.oz.round()} oz',
+                  style: waveText(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: theme.text,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              '${entry.oz.round()} oz',
-              style: waveText(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: theme.text,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  Future<void> _showEditDialog(
+    BuildContext context,
+    AppState state,
+    DrinkEntry entry,
+    AppThemeColors theme,
+  ) async {
+    final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController(text: entry.name);
+    final ozController = TextEditingController(text: entry.oz.toString());
+    final hydrationController = TextEditingController(
+      text: entry.hydration.toString(),
+    );
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            backgroundColor: theme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            title: Text(
+              'Edit drink',
+              style: waveText(fontWeight: FontWeight.w600, color: theme.text),
+            ),
+            content: SingleChildScrollView(
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextFormField(
+                      controller: nameController,
+                      style: waveText(color: theme.text),
+                      decoration: const InputDecoration(labelText: 'Name'),
+                      validator: (value) =>
+                          (value == null || value.trim().isEmpty)
+                          ? 'Enter a name'
+                          : null,
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: ozController,
+                      style: waveText(color: theme.text),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Volume (oz)',
+                      ),
+                      validator: (value) {
+                        final parsed = double.tryParse(value?.trim() ?? '');
+                        return (parsed == null || parsed <= 0)
+                            ? 'Enter a volume above 0'
+                            : null;
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: hydrationController,
+                      style: waveText(color: theme.text),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Hydration (oz)',
+                      ),
+                      validator: (value) {
+                        final parsed = double.tryParse(value?.trim() ?? '');
+                        return (parsed == null || parsed < 0)
+                            ? 'Enter hydration 0 or more'
+                            : null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text('Cancel', style: waveText(color: theme.text3)),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (formKey.currentState!.validate()) {
+                    Navigator.of(dialogContext).pop(true);
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: theme.accentDeep,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: Text('Save', style: waveText(color: Colors.white)),
+              ),
+            ],
+          );
+        },
+      );
+      if (saved == true) {
+        final correctedName = nameController.text.trim();
+        state.updateEntry(
+          entry.id,
+          name: correctedName,
+          oz: double.parse(ozController.text.trim()),
+          hydration: double.parse(hydrationController.text.trim()),
+        );
+        state.showToast('Updated $correctedName');
+      }
+    } finally {
+      nameController.dispose();
+      ozController.dispose();
+      hydrationController.dispose();
+    }
   }
 }

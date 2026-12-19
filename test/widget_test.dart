@@ -27,7 +27,7 @@ void main() {
 
   group('WaveApp Integration Tests', () {
     setUp(() {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({'hasCompletedOnboarding': true});
     });
 
     testWidgets('WaveApp full flow integration test', (
@@ -169,8 +169,45 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 200));
 
-        expect(find.text('Ride your\nhydration wave.'), findsOneWidget);
+        expect(state.currentScreen, 'onboard');
+        expect(
+          find.text('Privacy Policy & Notice at Collection'),
+          findsOneWidget,
+        );
       },
     );
+
+    testWidgets('Fresh install opens onboarding with Notice at Collection', (
+      WidgetTester tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final state = AppState();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: MaterialApp(
+            theme: ThemeData(
+              pageTransitionsTheme: PageTransitionsTheme(
+                builders: {
+                  for (var platform in TargetPlatform.values)
+                    platform: const NoTransitionsBuilder(),
+                },
+              ),
+            ),
+            home: const MainNavigationWrapper(),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(state.currentScreen, 'onboard');
+      expect(
+        find.text('Privacy Policy & Notice at Collection'),
+        findsOneWidget,
+      );
+    });
   });
 }

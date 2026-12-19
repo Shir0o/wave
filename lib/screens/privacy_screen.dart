@@ -44,10 +44,12 @@ const List<PolicySection> privacyPolicySections = [
     'California residents may request to know, access, correct, or delete '
         'their personal information under the CCPA/CPRA and CalOPPA. You can '
         'export or delete all locally stored data directly from '
-        'Sync → Data & Privacy. We '
-        'do not sell or share personal information and do not discriminate '
-        'against users who exercise these rights. Contact the maintainer via '
-        'https://github.com/Shir0o/wave/issues for other requests.',
+        'Sync → Data & Privacy, and correct any logged drink in place by '
+        'tapping it on Home. We do not sell or share personal information '
+        'and do not discriminate against users who exercise these rights. '
+        'For other requests, submit a private report via '
+        'https://github.com/Shir0o/wave/security/advisories/new (do not open '
+        'a public issue).',
   ),
   PolicySection(
     'Third-party integrations',

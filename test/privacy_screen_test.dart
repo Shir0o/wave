@@ -43,6 +43,15 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(
+        find.textContaining('github.com/Shir0o/wave/issues'),
+        findsNothing,
+      );
+      expect(
+        find.textContaining('github.com/Shir0o/wave/security/advisories/new'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('correct'), findsWidgets);
     },
   );
 
