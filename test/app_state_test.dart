@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:encrypt/encrypt.dart' as enc;
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -346,6 +346,42 @@ void main() {
       expect(state.currentScreen, 'home');
       expect(state.toastMessage, "You're all set");
     });
+
+    test(
+      'finishOnboarding resets connection when Health permissions denied',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(const MethodChannel('flutter_health'), (
+              call,
+            ) async {
+              switch (call.method) {
+                case 'hasPermissions':
+                case 'requestAuthorization':
+                  return false;
+                case 'getHealthConnectSdkStatus':
+                  return 3;
+                case 'getData':
+                  return [];
+                case 'getTotalStepsInInterval':
+                  return 0;
+                default:
+                  return true;
+              }
+            });
+        addTearDown(mockPlatformChannels);
+
+        final state = AppState();
+        await Future.delayed(const Duration(milliseconds: 100));
+        state.toggleOnbConnect();
+        expect(state.onbConnect, true);
+
+        await state.finishOnboarding();
+        expect(state.healthConnectConnected, false);
+
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('healthConnectConnected'), false);
+      },
+    );
 
     test('totalConsumedToday and weeklyHydrationData calculations', () {
       final state = AppState();

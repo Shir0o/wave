@@ -328,7 +328,8 @@ class SyncScreen extends StatelessWidget {
                 theme: theme,
                 icon: Icons.download_rounded,
                 title: 'Export my data',
-                subtitle: 'Download a JSON copy of your logs and settings',
+                subtitle:
+                    'Copy a JSON copy of your logs and settings to the clipboard',
                 onTap: () => _showExportDialog(context, state, theme),
               ),
               const SizedBox(height: 8),
