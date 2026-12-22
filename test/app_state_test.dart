@@ -314,6 +314,62 @@ void main() {
       expect(state.permissions[1]['enabled'], !initial);
     });
 
+    test('Health Connect permissions default to all opt-in', () async {
+      final state = AppState();
+      await Future.delayed(const Duration(milliseconds: 50));
+      expect(state.permissions, hasLength(5));
+      for (final perm in state.permissions) {
+        expect(
+          perm['enabled'],
+          false,
+          reason: '${perm['label']} should default to disabled',
+        );
+      }
+    });
+
+    test(
+      'connecting requests each enabled Health Connect scope separately',
+      () async {
+        final requests = <List<String>>[];
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(const MethodChannel('flutter_health'), (
+              call,
+            ) async {
+              switch (call.method) {
+                case 'hasPermissions':
+                  return false;
+                case 'requestAuthorization':
+                  final args = Map<String, dynamic>.from(call.arguments as Map);
+                  requests.add(List<String>.from(args['types'] as List));
+                  return true;
+                case 'getHealthConnectSdkStatus':
+                  return 3;
+                case 'getData':
+                  return [];
+                case 'getTotalStepsInInterval':
+                  return 0;
+                default:
+                  return true;
+              }
+            });
+        addTearDown(mockPlatformChannels);
+
+        final state = AppState();
+        await Future.delayed(const Duration(milliseconds: 100));
+        state.togglePermission(0);
+        state.togglePermission(1);
+        expect(state.permissions[0]['enabled'], true);
+        expect(state.permissions[1]['enabled'], true);
+
+        state.toggleHealthConnect();
+        await Future.delayed(const Duration(milliseconds: 200));
+
+        expect(state.healthConnectConnected, true);
+        expect(requests, hasLength(2));
+        await state.syncNow();
+      },
+    );
+
     test('adjustOnbGoal adjusts goal within limits of 48 and 200', () {
       final state = AppState();
       expect(state.onbGoal, 100.0);
@@ -372,6 +428,7 @@ void main() {
 
         final state = AppState();
         await Future.delayed(const Duration(milliseconds: 100));
+        state.togglePermission(0);
         state.toggleOnbConnect();
         expect(state.onbConnect, true);
 

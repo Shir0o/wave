@@ -45,22 +45,22 @@ class AppState extends ChangeNotifier {
     {
       'label': 'Read hydration',
       'desc': 'Pull water logged in other apps',
-      'enabled': true,
+      'enabled': false,
     },
     {
       'label': 'Write hydration',
       'desc': 'Save your milestones to Health Connect',
-      'enabled': true,
+      'enabled': false,
     },
     {
       'label': 'Nutrition',
       'desc': 'Caffeine & calories from drinks',
-      'enabled': true,
+      'enabled': false,
     },
     {
       'label': 'Activity & workouts',
       'desc': 'Raise your goal on active days',
-      'enabled': true,
+      'enabled': false,
     },
     {
       'label': 'Body weight',
@@ -700,40 +700,25 @@ class AppState extends ChangeNotifier {
         }
       }
 
-      final List<HealthDataType> types = [];
-      final List<HealthDataAccess> accessList = [];
-
       for (int i = 0; i < _permissions.length; i++) {
-        if (_permissions[i]['enabled'] == true) {
-          final typesForPerm = _mapPermissionToTypes(i);
-          final accessForPerm = _mapPermissionToAccess(i);
-          for (int j = 0; j < typesForPerm.length; j++) {
-            if (!types.contains(typesForPerm[j])) {
-              types.add(typesForPerm[j]);
-              accessList.add(accessForPerm[j]);
-            } else {
-              final idx = types.indexOf(typesForPerm[j]);
-              if (accessList[idx] != accessForPerm[j]) {
-                accessList[idx] = HealthDataAccess.READ_WRITE;
-              }
-            }
-          }
-        }
+        if (_permissions[i]['enabled'] != true) continue;
+        final typesForPerm = _mapPermissionToTypes(i);
+        final accessForPerm = _mapPermissionToAccess(i);
+        if (typesForPerm.isEmpty) continue;
+
+        bool? hasPerms = await Health().hasPermissions(
+          typesForPerm,
+          permissions: accessForPerm,
+        );
+        if (hasPerms == true) continue;
+
+        bool granted = await Health().requestAuthorization(
+          typesForPerm,
+          permissions: accessForPerm,
+        );
+        if (!granted) return false;
       }
-
-      if (types.isEmpty) return true;
-
-      bool? hasPerms = await Health().hasPermissions(
-        types,
-        permissions: accessList,
-      );
-      if (hasPerms == true) return true;
-
-      bool granted = await Health().requestAuthorization(
-        types,
-        permissions: accessList,
-      );
-      return granted;
+      return true;
     } catch (_) {
       if (kDebugMode) {
         debugPrint('Error requesting health permissions');
