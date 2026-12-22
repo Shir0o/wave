@@ -81,10 +81,13 @@ void main() {
         expect(state.lastSyncStr, 'just now');
 
         // Tap on a permission switch (read hydration - the first permission in the list, index 0, so switch at index 1)
-        final initialReadHydrationEnabled = state.permissions[0]['enabled'];
+        expect(state.permissions[0]['enabled'], false);
         await tester.tap(switches.at(1));
         await tester.pump();
-        expect(state.permissions[0]['enabled'], !initialReadHydrationEnabled);
+        expect(state.permissions[0]['enabled'], true);
+        // Let the permission-granted and sync toasts clear their timers.
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump(const Duration(seconds: 2));
 
         // Tap "Replay setup"
         final replayBtn = find.text('Replay setup');

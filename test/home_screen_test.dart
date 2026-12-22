@@ -201,7 +201,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(state.milestonesDone, 1);
       expect(find.text('1 of 4 milestones'), findsOneWidget);
-      expect(find.text('25 oz'), findsNWidgets(2)); // total + checkpoint row
+      // Total, checkpoint row, and the logged drink entry in Today's drinks.
+      expect(find.text('25 oz'), findsNWidgets(3));
+      expect(find.text("Today's drinks"), findsOneWidget);
       expect(find.byKey(const ValueKey('segment-filled')), findsOneWidget);
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
@@ -279,6 +281,78 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text("Today's drinks"), findsOneWidget);
       expect(find.text('I finished 25 oz'), findsNothing);
+    });
+
+    testWidgets('lists today drinks and edits an entry in place', (
+      tester,
+    ) async {
+      final state = await pumpToday(tester);
+      state.addDrinkEntry(
+        DrinkEntry(
+          id: 'milestone-edit',
+          name: 'Matcha',
+          icon: 'local_cafe',
+          oz: 8.0,
+          hydration: 7.0,
+          time: DateTime.now(),
+          source: 'Quick add',
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text("Today's drinks"), findsOneWidget);
+      final entryFinder = find.text('Matcha');
+      await tester.ensureVisible(entryFinder);
+      await tester.pump();
+      await tester.tap(entryFinder);
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Edit drink'), findsOneWidget);
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'Green tea');
+      await tester.enterText(fields.at(1), '10');
+      await tester.enterText(fields.at(2), '9');
+      final saveFinder = find.text('Save');
+      await tester.ensureVisible(saveFinder);
+      await tester.tap(saveFinder);
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(state.entries.single.name, 'Green tea');
+      expect(state.entries.single.oz, 10.0);
+      expect(state.entries.single.hydration, 9.0);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('deletes a logged drink by swiping in milestone mode', (
+      tester,
+    ) async {
+      final state = await pumpToday(tester);
+      state.addDrinkEntry(
+        DrinkEntry(
+          id: 'milestone-delete',
+          name: 'Matcha',
+          icon: 'local_cafe',
+          oz: 8.0,
+          hydration: 7.0,
+          time: DateTime.now(),
+          source: 'Quick add',
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+
+      final entryFinder = find.text('Matcha');
+      await tester.ensureVisible(entryFinder);
+      await tester.pump();
+      await tester.drag(
+        find.byKey(const Key('milestone-delete')),
+        const Offset(-500.0, 0.0),
+      );
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(state.entries, isEmpty);
+      expect(find.text('Matcha'), findsNothing);
     });
   });
 }

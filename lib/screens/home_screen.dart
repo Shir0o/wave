@@ -27,7 +27,11 @@ class _HomeScreenState extends State<HomeScreen> {
         : AppThemeColors.light;
 
     if (state.loggingMode == ms.LoggingMode.milestones) {
-      return _MilestoneToday(state: state, theme: theme);
+      return _MilestoneToday(
+        state: state,
+        theme: theme,
+        buildDrinkItem: (entry) => _buildDrinkItem(context, entry, theme),
+      );
     }
     return _buildEveryDrink(context, state, theme);
   }
@@ -705,10 +709,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
 /// Milestone-mode Today screen: one tap per checkpoint instead of per drink.
 class _MilestoneToday extends StatelessWidget {
-  const _MilestoneToday({required this.state, required this.theme});
+  const _MilestoneToday({
+    required this.state,
+    required this.theme,
+    required this.buildDrinkItem,
+  });
 
   final AppState state;
   final AppThemeColors theme;
+  final Widget Function(DrinkEntry entry) buildDrinkItem;
 
   @override
   Widget build(BuildContext context) {
@@ -721,8 +730,13 @@ class _MilestoneToday extends StatelessWidget {
     final thresholds = state.milestoneThresholdsOz;
     final hits = state.milestoneHitTimesToday;
     final targets = state.milestoneTargetLabels;
-    final hasMilestoneEntry = state.entries.any(
-      (e) => e.source == ms.milestoneSource && _isToday(e.time),
+    final todayEntries = state.entries
+        .where((e) => _isToday(e.time))
+        .toList()
+        .reversed
+        .toList();
+    final hasMilestoneEntry = todayEntries.any(
+      (e) => e.source == ms.milestoneSource,
     );
 
     return Scaffold(
@@ -797,6 +811,27 @@ class _MilestoneToday extends StatelessWidget {
                   ),
                 ],
               ),
+              if (todayEntries.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  "Today's drinks",
+                  style: waveText(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w600,
+                    color: theme.text,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: todayEntries.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
+                  itemBuilder: (context, index) =>
+                      buildDrinkItem(todayEntries[index]),
+                ),
+              ],
             ],
           ),
         ),

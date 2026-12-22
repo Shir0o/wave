@@ -278,6 +278,8 @@ void main() {
       addTearDown(mockPlatformChannels);
 
       final s = await _state({'goalOz': 128.0, 'healthConnectConnected': true});
+      s.togglePermission(1); // opt in to Write hydration
+      await Future.delayed(const Duration(milliseconds: 50));
       writes.clear();
       s.logMilestone();
       await Future.delayed(const Duration(milliseconds: 50));
