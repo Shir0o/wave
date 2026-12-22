@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/Shir0o/wave/compare/v1.5.1...v1.6.0) (2026-12-22)
+
+
+### Features
+
+* **privacy:** expose drink edit/delete in milestone mode and opt in Health scopes ([#83](https://github.com/Shir0o/wave/issues/83)) ([08e851b](https://github.com/Shir0o/wave/commit/08e851bef97ddeb022f6a72ef6acc4d3b895fcda))
+
 ## [1.5.1](https://github.com/Shir0o/wave/compare/v1.5.0...v1.5.1) (2026-12-22)
 
 
