@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/Shir0o/wave/compare/v1.5.0...v1.5.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **privacy:** reset Health Connect on denial and fix export copy ([#81](https://github.com/Shir0o/wave/issues/81)) ([cdd98ce](https://github.com/Shir0o/wave/commit/cdd98ce9a04cf89574246e99d9a3cd003636aff7))
+
 ## [1.5.0](https://github.com/Shir0o/wave/compare/v1.4.2...v1.5.0) (2026-12-19)
 
 
