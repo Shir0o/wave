@@ -906,6 +906,10 @@ class AppState extends ChangeNotifier {
       bool granted = await _requestHealthPermissions();
       if (granted) {
         syncNow();
+      } else {
+        _healthConnectConnected = false;
+        await _saveToPrefs();
+        notifyListeners();
       }
     }
   }
