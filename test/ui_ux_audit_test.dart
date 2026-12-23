@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/main.dart';
@@ -151,6 +153,16 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 2000));
+
+      // At 320x568 @ 1.6x the Today header must keep the date and title on
+      // single, unclipped lines instead of truncating or wrapping per character.
+      if (variant.name == 'small_large_font') {
+        _expectTextFitsOneLine(tester, 'Today');
+        _expectTextFitsOneLine(
+          tester,
+          DateFormat('EEEE, MMM d').format(DateTime.now()),
+        );
+      }
 
       // Golden screenshot capture
       if (autoUpdateGoldenFiles) {
@@ -507,6 +519,41 @@ Finder _navTab(String label) {
   return find.descendant(
     of: find.byType(BottomAppBar),
     matching: find.text(label),
+  );
+}
+
+/// Asserts [text] inside the Home header renders on one line, is not ellipsized,
+/// and is wide enough to paint its full intrinsic width without clipping.
+void _expectTextFitsOneLine(WidgetTester tester, String text) {
+  final finder = find.descendant(
+    of: find.byType(HomeScreen),
+    matching: find.text(text),
+  );
+  expect(finder, findsOneWidget, reason: 'Expected Home text "$text"');
+  final paragraph = tester.renderObject<RenderParagraph>(finder);
+  final element = tester.element(finder);
+  final widget = tester.widget<Text>(finder);
+  final effectiveStyle = DefaultTextStyle.of(element).style.merge(widget.style);
+  final painter = TextPainter(
+    text: TextSpan(text: widget.data, style: effectiveStyle),
+    textScaler: MediaQuery.textScalerOf(element),
+    textDirection: TextDirection.ltr,
+  )..layout();
+
+  expect(
+    paragraph.didExceedMaxLines,
+    isFalse,
+    reason: '"$text" must not be truncated at 320x568 @ 1.6x',
+  );
+  expect(
+    paragraph.size.width,
+    greaterThanOrEqualTo(painter.width - 0.5),
+    reason: '"$text" must not be horizontally clipped',
+  );
+  expect(
+    paragraph.size.height,
+    lessThanOrEqualTo(painter.height + 0.5),
+    reason: '"$text" must stay on a single line',
   );
 }
 
