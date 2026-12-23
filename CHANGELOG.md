@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/Shir0o/wave/compare/v1.6.0...v1.6.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **ui:** adapt Today header and hero card for large text ([#85](https://github.com/Shir0o/wave/issues/85)) ([84c577f](https://github.com/Shir0o/wave/commit/84c577f3c2d185855d2359cda7487d77c72b5e6b))
+
 ## [1.6.0](https://github.com/Shir0o/wave/compare/v1.5.1...v1.6.0) (2026-12-22)
 
 
