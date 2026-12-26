@@ -288,33 +288,32 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
       ),
       child: Column(
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.auto_awesome_rounded,
-                      color: theme.accent2,
-                      size: 20,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.auto_awesome_rounded,
+                    color: theme.accent2,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'WE FOUND',
+                    maxLines: 1,
+                    style: waveText(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: theme.text,
                     ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        'WE FOUND',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: waveText(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: theme.text,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 11,
@@ -532,8 +531,11 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   Text(
                     'Checkpoint ${index + 1} · ${threshold.round()} oz',
@@ -608,22 +610,26 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.history_rounded, color: theme.accent2, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Last session',
-                    style: waveText(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: theme.text,
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.history_rounded, color: theme.accent2, size: 20),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Last session',
+                        style: waveText(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: theme.text,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 lastTimeStr,
                 style: waveText(
@@ -662,12 +668,14 @@ class _SmartLogScreenState extends State<SmartLogScreen> {
                           size: 19,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          entry.name,
-                          style: waveText(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: theme.text,
+                        Flexible(
+                          child: Text(
+                            entry.name,
+                            style: waveText(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: theme.text,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 6),

@@ -63,21 +63,59 @@ class TrendsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  _statTile(theme, 'STREAK', '${state.currentStreak}', 'days'),
-                  const SizedBox(width: 8),
-                  _statTile(
-                    theme,
-                    'HIT',
-                    '$hitTotal/${7 * count}',
-                    'this week',
-                  ),
-                  const SizedBox(width: 8),
-                  _statTile(theme, 'AVG', '${avg.round()}', 'oz/day'),
-                  const SizedBox(width: 8),
-                  _statTile(theme, 'BEST', '${best.round()}', 'oz'),
-                ],
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final scaledBody = MediaQuery.textScalerOf(context).scale(14);
+                  final compact = constraints.maxWidth < 340 || scaledBody > 18;
+                  final tiles = [
+                    _statTile(
+                      theme,
+                      'STREAK',
+                      '${state.currentStreak}',
+                      'days',
+                    ),
+                    _statTile(
+                      theme,
+                      'HIT',
+                      '$hitTotal/${7 * count}',
+                      'this week',
+                    ),
+                    _statTile(theme, 'AVG', '${avg.round()}', 'oz/day'),
+                    _statTile(theme, 'BEST', '${best.round()}', 'oz'),
+                  ];
+                  if (compact) {
+                    return Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: tiles[0]),
+                            const SizedBox(width: 8),
+                            Expanded(child: tiles[1]),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(child: tiles[2]),
+                            const SizedBox(width: 8),
+                            Expanded(child: tiles[3]),
+                          ],
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: tiles[0]),
+                      const SizedBox(width: 8),
+                      Expanded(child: tiles[1]),
+                      const SizedBox(width: 8),
+                      Expanded(child: tiles[2]),
+                      const SizedBox(width: 8),
+                      Expanded(child: tiles[3]),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 20),
               _sectionLabel(theme, 'CHECKPOINTS HIT'),
@@ -219,61 +257,59 @@ class TrendsScreen extends StatelessWidget {
     String value,
     String caption,
   ) {
-    return Expanded(
-      child: Semantics(
-        container: true,
-        label: '$label: $value $caption',
-        child: ExcludeSemantics(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-            decoration: BoxDecoration(
-              color: theme.surface,
-              borderRadius: BorderRadius.circular(22),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.shadow,
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
+    return Semantics(
+      container: true,
+      label: '$label: $value $caption',
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          decoration: BoxDecoration(
+            color: theme.surface,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: theme.shadow,
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: waveText(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: theme.text3,
+                  letterSpacing: 0.4,
                 ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
                   style: waveText(
-                    fontSize: 11,
+                    fontSize: 22,
                     fontWeight: FontWeight.w600,
-                    color: theme.text3,
-                    letterSpacing: 0.4,
+                    color: theme.text,
                   ),
                 ),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: waveText(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                      color: theme.text,
-                    ),
-                  ),
+              ),
+              Text(
+                caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: waveText(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: theme.text2,
                 ),
-                Text(
-                  caption,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: waveText(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: theme.text2,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -297,8 +333,8 @@ class TrendsScreen extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 44),
           child: Row(
             children: [
-              SizedBox(
-                width: 56,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 56),
                 child: Text(
                   day,
                   style: waveText(
@@ -308,19 +344,29 @@ class TrendsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              for (var i = 0; i < count; i++)
-                Container(
-                  width: 34,
-                  height: 14,
-                  margin: const EdgeInsets.only(right: 6),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(7),
-                    color: i >= hits
-                        ? theme.surfaceSoft
-                        : (hits >= count ? theme.accent2 : theme.wave1),
-                  ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Row(
+                  children: [
+                    for (var i = 0; i < count; i++)
+                      Expanded(
+                        child: Container(
+                          height: 14,
+                          margin: EdgeInsets.only(
+                            right: i == count - 1 ? 0 : 6,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(7),
+                            color: i >= hits
+                                ? theme.surfaceSoft
+                                : (hits >= count ? theme.accent2 : theme.wave1),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              const Spacer(),
+              ),
+              const SizedBox(width: 10),
               Text(
                 '${oz.round()} oz',
                 style: waveText(
@@ -373,6 +419,7 @@ class TrendsScreen extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
+                flex: 2,
                 child: Text(
                   '${oz.round()} oz',
                   style: waveText(
@@ -382,34 +429,45 @@ class TrendsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                time,
-                style: waveText(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: theme.text2,
+              const SizedBox(width: 8),
+              Flexible(
+                flex: 3,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      time,
+                      style: waveText(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: theme.text2,
+                      ),
+                    ),
+                    if (tag.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tagBg,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          tag,
+                          style: waveText(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: tagInk,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 10),
-              if (tag.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: tagBg,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    tag,
-                    style: waveText(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: tagInk,
-                    ),
-                  ),
-                ),
             ],
           ),
         ),

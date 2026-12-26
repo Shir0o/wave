@@ -198,30 +198,37 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  dateStr,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: waveText(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    color: theme.text2,
-                                    letterSpacing: 0.3,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    dateStr,
+                                    maxLines: 1,
+                                    style: waveText(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: theme.text2,
+                                      letterSpacing: 0.3,
+                                    ),
                                   ),
                                 ),
-                                Text(
-                                  greeting,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: waveText(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w600,
-                                    color: theme.text,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    greeting,
+                                    maxLines: 1,
+                                    style: waveText(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w600,
+                                      color: theme.text,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Row(
                             children: [
                               // Theme Toggle
@@ -738,21 +745,25 @@ class _MilestoneToday extends StatelessWidget {
     final hasMilestoneEntry = todayEntries.any(
       (e) => e.source == ms.milestoneSource,
     );
+    final compact =
+        MediaQuery.sizeOf(context).width < 340 ||
+        MediaQuery.textScalerOf(context).scale(14) > 18;
+    final gap = compact ? 10.0 : 14.0;
 
     return Scaffold(
       backgroundColor: theme.bg,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 96),
+          padding: EdgeInsets.fromLTRB(20, compact ? 16 : 24, 20, 96),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _header(context),
-              const SizedBox(height: 14),
+              SizedBox(height: gap),
               _summaryCard(total, done, complete, goal, drank, size),
-              const SizedBox(height: 14),
+              SizedBox(height: gap),
               _logButton(complete, size),
-              const SizedBox(height: 14),
+              SizedBox(height: gap),
               Text(
                 'CHECKPOINTS',
                 style: waveText(
@@ -966,118 +977,236 @@ class _MilestoneToday extends StatelessWidget {
     int drank,
     int size,
   ) {
-    final bottle = Semantics(
-      image: true,
-      label: '$drank of $goal ounces',
-      child: ExcludeSemantics(
-        child: Container(
-          width: 88,
-          height: 156,
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            border: Border.all(color: theme.accent2, width: 3),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(
-            verticalDirection: VerticalDirection.up,
-            children: [
-              for (var i = 0; i < total; i++) ...[
-                if (i > 0) const SizedBox(height: 4),
-                Expanded(
-                  child: DecoratedBox(
-                    key: ValueKey(
-                      i < done ? 'segment-filled' : 'segment-empty',
+    final nextLabel = complete
+        ? 'Goal reached. Nice work.'
+        : 'Next: finish $size oz, then tap once.';
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scaledBody = MediaQuery.textScalerOf(context).scale(16);
+        final compact = constraints.maxWidth < 340 || scaledBody > 20;
+
+        if (compact) {
+          return Container(
+            key: const ValueKey('milestone-summary-card'),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: theme.surface,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: theme.shadow,
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: '$drank',
+                        style: waveText(
+                          fontSize: 44,
+                          fontWeight: FontWeight.w700,
+                          color: theme.text,
+                          height: 1.0,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: ' oz',
+                            style: waveText(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w500,
+                              color: theme.text2,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    decoration: BoxDecoration(
-                      color: i < done ? theme.accent : theme.surfaceSoft,
-                      borderRadius: BorderRadius.circular(14),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.bottomLeft,
+                          child: Text(
+                            'of $goal oz',
+                            style: waveText(fontSize: 15, color: theme.text2),
+                          ),
+                        ),
+                      ),
                     ),
-                    child: const SizedBox.expand(),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Semantics(
+                  image: true,
+                  label: '$drank of $goal ounces',
+                  child: ExcludeSemantics(
+                    child: Container(
+                      height: 22,
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: theme.accent2, width: 2),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < total; i++) ...[
+                            if (i > 0) const SizedBox(width: 4),
+                            Expanded(
+                              child: DecoratedBox(
+                                key: ValueKey(
+                                  i < done ? 'segment-filled' : 'segment-empty',
+                                ),
+                                decoration: BoxDecoration(
+                                  color: i < done
+                                      ? theme.accent
+                                      : theme.surfaceSoft,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: const SizedBox.expand(),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '$done of $total milestones',
+                  style: waveText(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: theme.accent2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  nextLabel,
+                  style: waveText(
+                    fontSize: 14,
+                    color: theme.text3,
+                    height: 1.25,
                   ),
                 ),
               ],
-            ],
-          ),
-        ),
-      ),
-    );
-    final details = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text.rich(
-          TextSpan(
-            text: '$drank',
-            style: waveText(
-              fontSize: 44,
-              fontWeight: FontWeight.w700,
-              color: theme.text,
-              height: 1.0,
             ),
-            children: [
+          );
+        }
+
+        final bottle = Semantics(
+          image: true,
+          label: '$drank of $goal ounces',
+          child: ExcludeSemantics(
+            child: Container(
+              width: 88,
+              height: 156,
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                border: Border.all(color: theme.accent2, width: 3),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                verticalDirection: VerticalDirection.up,
+                children: [
+                  for (var i = 0; i < total; i++) ...[
+                    if (i > 0) const SizedBox(height: 4),
+                    Expanded(
+                      child: DecoratedBox(
+                        key: ValueKey(
+                          i < done ? 'segment-filled' : 'segment-empty',
+                        ),
+                        decoration: BoxDecoration(
+                          color: i < done ? theme.accent : theme.surfaceSoft,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+        final details = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text.rich(
               TextSpan(
-                text: ' oz',
+                text: '$drank',
                 style: waveText(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  color: theme.text2,
+                  fontSize: 44,
+                  fontWeight: FontWeight.w700,
+                  color: theme.text,
+                  height: 1.0,
                 ),
+                children: [
+                  TextSpan(
+                    text: ' oz',
+                    style: waveText(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w500,
+                      color: theme.text2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'of $goal oz',
+              style: waveText(fontSize: 15, color: theme.text2),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$done of $total milestones',
+              style: waveText(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: theme.accent2,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              nextLabel,
+              style: waveText(fontSize: 14, color: theme.text3, height: 1.35),
+            ),
+          ],
+        );
+
+        return Container(
+          key: const ValueKey('milestone-summary-card'),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+          decoration: BoxDecoration(
+            color: theme.surface,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: theme.shadow,
+                blurRadius: 30,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 6),
-        Text('of $goal oz', style: waveText(fontSize: 15, color: theme.text2)),
-        const SizedBox(height: 8),
-        Text(
-          '$done of $total milestones',
-          style: waveText(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: theme.accent2,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          complete
-              ? 'Goal reached. Nice work.'
-              : 'Next: finish $size oz, then tap once.',
-          style: waveText(fontSize: 14, color: theme.text3, height: 1.35),
-        ),
-      ],
-    );
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
-      decoration: BoxDecoration(
-        color: theme.surface,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: theme.shadow,
-            blurRadius: 30,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final scaledBody = MediaQuery.textScalerOf(context).scale(16);
-          final compact = constraints.maxWidth < 260 || scaledBody > 20;
-          if (compact) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [bottle, const SizedBox(height: 16), details],
-            );
-          }
-          return Row(
+          child: Row(
             children: [
               bottle,
               const SizedBox(width: 22),
               Expanded(child: details),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -1087,12 +1216,17 @@ class _MilestoneToday extends StatelessWidget {
       child: ElevatedButton.icon(
         onPressed: complete ? null : () => state.logMilestone(),
         icon: const Icon(Icons.water_drop_rounded, size: 26),
-        label: Text(
-          complete ? 'All milestones hit' : 'I finished $size oz',
-          style: waveText(fontSize: 20, fontWeight: FontWeight.w600),
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            complete ? 'All milestones hit' : 'I finished $size oz',
+            maxLines: 1,
+            style: waveText(fontSize: 20, fontWeight: FontWeight.w600),
+          ),
         ),
         style: ElevatedButton.styleFrom(
           minimumSize: const Size.fromHeight(68),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           backgroundColor: theme.accentDeep,
           foregroundColor: Colors.white,
           disabledBackgroundColor: theme.text3,
