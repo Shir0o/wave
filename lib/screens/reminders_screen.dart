@@ -89,7 +89,6 @@ class RemindersScreen extends StatelessWidget {
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 52),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
                                   '${thresholds[i].round()} oz',
@@ -99,12 +98,16 @@ class RemindersScreen extends StatelessWidget {
                                     color: theme.text,
                                   ),
                                 ),
-                                Text(
-                                  'by ${labels[i]}',
-                                  style: waveText(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    color: theme.accent2,
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'by ${labels[i]}',
+                                    textAlign: TextAlign.end,
+                                    style: waveText(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: theme.accent2,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -160,30 +163,43 @@ class RemindersScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _timeTile(
-                      context,
-                      theme,
-                      title: 'WAKE',
-                      value: state.wakeTime,
-                      fallback: const TimeOfDay(hour: 7, minute: 0),
-                      onPicked: state.setWakeTime,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _timeTile(
-                      context,
-                      theme,
-                      title: 'SLEEP',
-                      value: state.sleepTime,
-                      fallback: const TimeOfDay(hour: 22, minute: 30),
-                      onPicked: state.setSleepTime,
-                    ),
-                  ),
-                ],
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final scaledBody = MediaQuery.textScalerOf(context).scale(14);
+                  final compact = constraints.maxWidth < 340 || scaledBody > 18;
+                  final wakeTile = _timeTile(
+                    context,
+                    theme,
+                    title: 'WAKE',
+                    value: state.wakeTime,
+                    fallback: const TimeOfDay(hour: 7, minute: 0),
+                    onPicked: state.setWakeTime,
+                  );
+                  final sleepTile = _timeTile(
+                    context,
+                    theme,
+                    title: 'SLEEP',
+                    value: state.sleepTime,
+                    fallback: const TimeOfDay(hour: 22, minute: 30),
+                    onPicked: state.setSleepTime,
+                  );
+                  if (compact) {
+                    return Column(
+                      children: [
+                        SizedBox(width: double.infinity, child: wakeTile),
+                        const SizedBox(height: 12),
+                        SizedBox(width: double.infinity, child: sleepTile),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: wakeTile),
+                      const SizedBox(width: 12),
+                      Expanded(child: sleepTile),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 20),
             ],

@@ -14,8 +14,11 @@ import 'package:wave/screens/onboarding_screen.dart';
 import 'package:wave/screens/reminders_screen.dart';
 import 'package:wave/screens/smart_log_screen.dart';
 import 'package:wave/screens/sync_screen.dart';
+import 'package:wave/screens/trends_screen.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
+import 'package:wave/theme/wave_theme.dart';
+import 'package:wave/utils/milestones.dart' show LoggingMode;
 
 import 'mock_health.dart';
 
@@ -162,6 +165,56 @@ void main() {
           tester,
           DateFormat('EEEE, MMM d').format(DateTime.now()),
         );
+
+        // The milestone summary card and primary CTA must both fit above the
+        // bottom navigation bar without scrolling at 320x568 @ 1.6x.
+        final barFinder = find.byType(BottomAppBar);
+        expect(barFinder, findsOneWidget);
+        final barRect = tester.getRect(barFinder);
+
+        final summaryFinder = find.byKey(
+          const ValueKey('milestone-summary-card'),
+        );
+        expect(
+          summaryFinder,
+          findsOneWidget,
+          reason: 'Milestone summary card must be present',
+        );
+        final summaryRect = tester.getRect(summaryFinder);
+        expect(
+          summaryRect.top,
+          greaterThanOrEqualTo(0),
+          reason: 'Summary card must not be clipped above the viewport',
+        );
+        expect(
+          summaryRect.bottom,
+          lessThanOrEqualTo(barRect.top),
+          reason: 'Summary card must not be clipped behind the BottomAppBar',
+        );
+        expect(find.text('1 of 4 milestones'), findsOneWidget);
+        expect(find.textContaining('Next: finish 25 oz'), findsOneWidget);
+
+        final ctaTextFinder = find.descendant(
+          of: find.byType(HomeScreen),
+          matching: find.text('I finished 25 oz'),
+        );
+        expect(ctaTextFinder, findsOneWidget);
+        final ctaFinder = find.ancestor(
+          of: ctaTextFinder,
+          matching: find.byType(ElevatedButton),
+        );
+        expect(ctaFinder, findsOneWidget);
+        final buttonRect = tester.getRect(ctaFinder);
+        expect(
+          buttonRect.top,
+          greaterThanOrEqualTo(0),
+          reason: 'Primary CTA must stay inside the viewport',
+        );
+        expect(
+          buttonRect.bottom,
+          lessThanOrEqualTo(barRect.top),
+          reason: 'Primary CTA must be visible above the BottomAppBar',
+        );
       }
 
       // Golden screenshot capture
@@ -189,6 +242,237 @@ void main() {
       }
     });
   }
+
+  // Every screen must also survive the smallest supported viewport with large
+  // text, without RenderFlex overflow, undersized tap targets, or low contrast.
+  // Goldens are written for each screen only with `--update-goldens`.
+  final smallScreenCases =
+      <
+        ({
+          String name,
+          Widget Function() home,
+          void Function(AppState state) seed,
+        })
+      >[
+        (
+          name: 'trends',
+          home: () => const TrendsScreen(),
+          seed: (AppState state) {
+            final now = DateTime.now();
+            final today = DateTime(now.year, now.month, now.day);
+            final target0 = state.milestoneTargetMinutes[0];
+            final target1 = state.milestoneTargetMinutes[1];
+            for (final daysAgo in [1, 2, 3, 4]) {
+              state.entries.add(
+                DrinkEntry(
+                  id: 'small_trends_day_$daysAgo',
+                  name: 'Water',
+                  icon: 'water_drop',
+                  oz: state.goalOz,
+                  hydration: state.goalOz,
+                  time: today
+                      .subtract(Duration(days: daysAgo))
+                      .add(Duration(minutes: target0)),
+                  source: 'Quick add',
+                ),
+              );
+            }
+            final yesterday = today.subtract(const Duration(days: 1));
+            state.entries.add(
+              DrinkEntry(
+                id: 'small_trends_ontime',
+                name: 'Water',
+                icon: 'water_drop',
+                oz: state.milestoneSizeOz,
+                hydration: state.milestoneSizeOz,
+                time: yesterday.add(Duration(minutes: target0)),
+                source: 'Quick add',
+              ),
+            );
+            state.entries.add(
+              DrinkEntry(
+                id: 'small_trends_late',
+                name: 'Water',
+                icon: 'water_drop',
+                oz: state.milestoneSizeOz,
+                hydration: state.milestoneSizeOz,
+                time: yesterday.add(Duration(minutes: target1 + 40)),
+                source: 'Quick add',
+              ),
+            );
+          },
+        ),
+        (
+          name: 'smart_log_input',
+          home: () => const SmartLogScreen(),
+          seed: (AppState state) {},
+        ),
+        (
+          name: 'smart_log_result',
+          home: () => const SmartLogScreen(),
+          seed: (AppState state) {
+            final now = DateTime.now();
+            state.entries.addAll([
+              DrinkEntry(
+                id: 'small_smart_latte',
+                name: 'Iced Latte',
+                icon: 'local_cafe',
+                oz: 16.0,
+                hydration: 12.8,
+                time: now,
+                source: 'AI log',
+                batch: 1,
+              ),
+              DrinkEntry(
+                id: 'small_smart_water',
+                name: 'Sparkling water',
+                icon: 'water_drop',
+                oz: 16.9,
+                hydration: 16.9,
+                time: now,
+                source: 'AI log',
+                batch: 1,
+              ),
+            ]);
+            state.setAiText('two glasses of water');
+          },
+        ),
+        (
+          name: 'reminders',
+          home: () => const RemindersScreen(),
+          seed: (AppState state) {},
+        ),
+        (
+          name: 'onboarding',
+          home: () => const OnboardingScreen(),
+          seed: (AppState state) {},
+        ),
+        (
+          name: 'sync',
+          home: () => const SyncScreen(),
+          seed: (AppState state) {},
+        ),
+        (
+          name: 'home_every_drink',
+          home: () => const HomeScreen(),
+          seed: (AppState state) {
+            state.setLoggingMode(LoggingMode.everyDrink);
+            final now = DateTime.now();
+            state.entries.addAll([
+              DrinkEntry(
+                id: 'small_every_water',
+                name: 'Water',
+                icon: 'water_drop',
+                oz: 16.0,
+                hydration: 16.0,
+                time: now.subtract(const Duration(hours: 2)),
+                source: 'Quick add',
+              ),
+              DrinkEntry(
+                id: 'small_every_coffee',
+                name: 'Coffee',
+                icon: 'local_cafe',
+                oz: 12.0,
+                hydration: 10.0,
+                time: now.subtract(const Duration(minutes: 30)),
+                source: 'Quick add',
+              ),
+            ]);
+          },
+        ),
+      ];
+
+  for (final screenCase in smallScreenCases) {
+    testWidgets('Small viewport large font screen: ${screenCase.name}', (
+      WidgetTester tester,
+    ) async {
+      await _pumpSmallScreen(
+        tester,
+        home: screenCase.home(),
+        seed: screenCase.seed,
+      );
+
+      Object? exception;
+      while ((exception = tester.takeException()) != null) {
+        fail(
+          '[${screenCase.name}] Layout/rendering exception at '
+          '320x568 @ 1.6x: $exception',
+        );
+      }
+
+      if (autoUpdateGoldenFiles) {
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/small_large_font_${screenCase.name}.png'),
+        );
+      }
+
+      final semanticsHandle = tester.ensureSemantics();
+      try {
+        await expectLater(
+          tester,
+          meetsGuideline(androidTapTargetGuideline),
+          reason: '[${screenCase.name}] tap target guideline failed',
+        );
+        await expectLater(
+          tester,
+          meetsGuideline(textContrastGuideline),
+          reason: '[${screenCase.name}] text contrast guideline failed',
+        );
+      } finally {
+        semanticsHandle.dispose();
+      }
+
+      // Drain any toast timers triggered during setup (none should remain).
+      await _pumpFrames(tester, const Duration(milliseconds: 2100));
+    });
+  }
+
+  testWidgets('Small viewport large font screen: sync export dialog', (
+    WidgetTester tester,
+  ) async {
+    await _pumpSmallScreen(
+      tester,
+      home: const SyncScreen(),
+      seed: (AppState state) {},
+    );
+
+    final exportFinder = find.text('Export my data');
+    await tester.ensureVisible(exportFinder);
+    await tester.pump();
+    await tester.tap(exportFinder);
+    await _pumpFrames(tester, const Duration(milliseconds: 400));
+
+    Object? exception;
+    while ((exception = tester.takeException()) != null) {
+      fail('[sync_export_dialog] Layout/rendering exception: $exception');
+    }
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.textContaining('"app": "Wave"'), findsOneWidget);
+
+    if (autoUpdateGoldenFiles) {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/small_large_font_sync_export_dialog.png'),
+      );
+    }
+
+    final semanticsHandle = tester.ensureSemantics();
+    try {
+      await expectLater(
+        tester,
+        meetsGuideline(androidTapTargetGuideline),
+        reason: '[sync_export_dialog] tap target guideline failed',
+      );
+      await expectLater(
+        tester,
+        meetsGuideline(textContrastGuideline),
+        reason: '[sync_export_dialog] text contrast guideline failed',
+      );
+    } finally {
+      semanticsHandle.dispose();
+    }
+  });
 
   // Interactive end-to-end click-through audit at phone size. Each primary
   // screen, sheet and dialog is reached the way a person would reach it, then
@@ -555,6 +839,47 @@ void _expectTextFitsOneLine(WidgetTester tester, String text) {
     lessThanOrEqualTo(painter.height + 0.5),
     reason: '"$text" must stay on a single line',
   );
+}
+
+/// Pumps a standalone screen at the smallest supported viewport and large text
+/// scale, inside Wave's Material theme.
+Future<void> _pumpSmallScreen(
+  WidgetTester tester, {
+  required Widget home,
+  required void Function(AppState state) seed,
+}) async {
+  SharedPreferences.setMockInitialValues({
+    'isDarkTheme': false,
+    'hasCompletedOnboarding': true,
+  });
+
+  await tester.binding.setSurfaceSize(const Size(320, 568));
+  tester.view.physicalSize = const Size(320, 568);
+  tester.view.devicePixelRatio = 1.0;
+  tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+
+  addTearDown(() async {
+    await tester.binding.setSurfaceSize(null);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+
+  final state = AppState();
+  await tester.pump(const Duration(milliseconds: 100));
+  seed(state);
+
+  await tester.pumpWidget(
+    ChangeNotifierProvider<AppState>.value(
+      value: state,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildWaveTheme(AppThemeColors.light, Brightness.light),
+        home: home,
+      ),
+    ),
+  );
+  await _pumpFrames(tester, const Duration(milliseconds: 400));
 }
 
 /// Pumps a fixed number of frames. The app runs continuous wave animations, so

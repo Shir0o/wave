@@ -120,17 +120,18 @@ class SyncScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     Divider(color: theme.divider2, height: 1),
                     const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Flexible(
-                          child: Text(
-                            'Last sync · ${state.lastSyncStr}',
-                            style: waveText(
-                              fontSize: 13,
-                              color: theme.text2,
-                              fontWeight: FontWeight.w500,
-                            ),
+                        Text(
+                          'Last sync · ${state.lastSyncStr}',
+                          style: waveText(
+                            fontSize: 13,
+                            color: theme.text2,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         ElevatedButton.icon(
@@ -282,8 +283,11 @@ class SyncScreen extends StatelessWidget {
                             horizontal: 16,
                             vertical: 14,
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
                             children: [
                               Text(
                                 app['name'] as String,
@@ -453,11 +457,13 @@ class SyncScreen extends StatelessWidget {
           ),
           content: SizedBox(
             width: double.maxFinite,
-            height: 260,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                json,
-                style: waveText(fontSize: 12, color: theme.text2),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 260),
+              child: SingleChildScrollView(
+                child: SelectableText(
+                  json,
+                  style: waveText(fontSize: 12, color: theme.text2),
+                ),
               ),
             ),
           ),
