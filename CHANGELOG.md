@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.2](https://github.com/Shir0o/wave/compare/v1.6.1...v1.6.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ui:** adapt milestone card and screens for 320x568 large text ([#87](https://github.com/Shir0o/wave/issues/87)) ([edf39ae](https://github.com/Shir0o/wave/commit/edf39aea85acfb2309b4192b65d7618081bf82d8))
+
 ## [1.6.1](https://github.com/Shir0o/wave/compare/v1.6.0...v1.6.1) (2026-12-23)
 
 
