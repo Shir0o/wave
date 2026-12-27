@@ -37,7 +37,8 @@ const List<PolicySection> privacyPolicySections = [
         'is kept until you delete it in Sync → Data & Privacy or uninstall '
         'the app. Deleting Wave data does not remove records already written '
         'to Health Connect or Apple Health; those are managed by their '
-        'platforms.',
+        'platforms. Data exports are plaintext JSON and are not encrypted; '
+        'clipboard copies are cleared automatically after 60 seconds.',
   ),
   PolicySection(
     'Your rights',
@@ -47,15 +48,21 @@ const List<PolicySection> privacyPolicySections = [
         'Sync → Data & Privacy, and correct any logged drink in place by '
         'tapping it on Home. We do not sell or share personal information '
         'and do not discriminate against users who exercise these rights. '
-        'For other requests, submit a private report via '
-        'https://github.com/Shir0o/wave/security/advisories/new (do not open '
-        'a public issue).',
+        'For other requests, use the contact details below.',
   ),
   PolicySection(
     'Third-party integrations',
     'The Fitbit card is a placeholder '
         'labeled Not available; Wave does not send data to that service. '
         'Health Connect and Apple Health are used only when you opt in.',
+  ),
+  PolicySection(
+    'Contact',
+    'Wave is developed and operated by Tony Wang (Shir0o). For privacy '
+        'requests or questions, email yilongwang05@gmail.com. You can also '
+        'submit a private report via '
+        'https://github.com/Shir0o/wave/security/advisories/new (do not '
+        'open a public issue).',
   ),
   PolicySection(
     'Children and changes',

@@ -41,7 +41,10 @@ Wave uses the data above only to:
 
 Hydration logs are stored on your device and encrypted at rest. The
 encryption key is held in the platform secure keystore (iOS Keychain or
-Android Keystore-backed storage). Android Auto Backup is disabled.
+Android Keystore-backed storage). Android Auto Backup is disabled. Data
+exports are plaintext JSON and are not encrypted. When you copy an export to
+the clipboard, Wave clears the clipboard after 60 seconds if it still
+contains the exported data.
 
 We retain your data on your device until you delete it or uninstall the app.
 You can export your data or delete all locally stored data at any time from
@@ -63,8 +66,14 @@ and does not discriminate against users who exercise these rights.
 You can exercise access, correction, and deletion rights directly in the app:
 use **Export data** and **Delete all data** in **Sync → Data & Privacy**, and
 tap any logged drink on the Home screen to correct its name, volume, or
-hydration value. For any other request, submit it privately through the
-repository's private report form at
+hydration value. For any other request, contact the operator using the
+details in [Contact](#contact) below.
+
+## Contact
+
+Wave is developed and operated by Tony Wang (Shir0o). For privacy requests
+or questions, email yilongwang05@gmail.com. You can also submit a private
+report through the repository's security advisories at
 https://github.com/Shir0o/wave/security/advisories/new; please do not open a
 public issue for privacy requests.
 

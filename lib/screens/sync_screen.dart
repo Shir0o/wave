@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:wave/screens/privacy_screen.dart';
 import 'package:wave/state/app_state.dart';
@@ -333,7 +332,7 @@ class SyncScreen extends StatelessWidget {
                 icon: Icons.download_rounded,
                 title: 'Export my data',
                 subtitle:
-                    'Copy a JSON copy of your logs and settings to the clipboard',
+                    'Copy an unencrypted JSON copy of your logs and settings',
                 onTap: () => _showExportDialog(context, state, theme),
               ),
               const SizedBox(height: 8),
@@ -447,6 +446,7 @@ class SyncScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          scrollable: true,
           backgroundColor: theme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
@@ -457,14 +457,25 @@ class SyncScreen extends StatelessWidget {
           ),
           content: SizedBox(
             width: double.maxFinite,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 260),
-              child: SingleChildScrollView(
-                child: SelectableText(
-                  json,
-                  style: waveText(fontSize: 12, color: theme.text2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Export is plaintext JSON and is not encrypted. The clipboard copy is cleared automatically after 60 seconds.',
+                  style: waveText(fontSize: 12, color: theme.text3),
                 ),
-              ),
+                const SizedBox(height: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 220),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      json,
+                      style: waveText(fontSize: 12, color: theme.text2),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           actions: [
@@ -474,10 +485,9 @@ class SyncScreen extends StatelessWidget {
             ),
             ElevatedButton(
               onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: json));
+                await state.copyExportToClipboard(json);
                 if (!dialogContext.mounted) return;
                 Navigator.of(dialogContext).pop();
-                state.showToast('Data copied to clipboard');
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.accentDeep,

@@ -129,18 +129,22 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
     });
 
-    testWidgets('Export dialog shows JSON and copies to clipboard', (
+    testWidgets('Export dialog warns and copies JSON with auto-clear', (
       WidgetTester tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1400));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      String? copied;
+      var clipboard = '';
+      var clipboardWrites = 0;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
         (call) async {
           if (call.method == 'Clipboard.setData') {
-            copied = (call.arguments as Map)['text'] as String;
+            clipboardWrites++;
+            clipboard = (call.arguments as Map)['text'] as String;
+          } else if (call.method == 'Clipboard.getData') {
+            return {'text': clipboard};
           }
           return null;
         },
@@ -170,14 +174,73 @@ void main() {
 
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.textContaining('"app": "Wave"'), findsOneWidget);
+      expect(find.textContaining('not encrypted'), findsOneWidget);
+      expect(find.textContaining('60 seconds'), findsOneWidget);
 
       await tester.tap(find.text('Copy'));
       await tester.pumpAndSettle();
 
-      expect(copied, contains('"schemaVersion": 1'));
-      expect(state.toastMessage, 'Data copied to clipboard');
+      expect(clipboard, contains('"schemaVersion": 1'));
+      expect(clipboardWrites, 1);
+      expect(state.toastMessage, 'Data copied; clipboard clears in 60 seconds');
       expect(find.byType(AlertDialog), findsNothing);
+
+      // Still present before the auto-clear deadline.
+      await tester.pump(const Duration(seconds: 59));
+      expect(clipboard, contains('"schemaVersion": 1'));
+
       await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(clipboard, isEmpty);
+      expect(clipboardWrites, 2);
+    });
+
+    testWidgets('Export auto-clear leaves changed clipboard content alone', (
+      WidgetTester tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      var clipboard = '';
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard = (call.arguments as Map)['text'] as String;
+          } else if (call.method == 'Clipboard.getData') {
+            return {'text': clipboard};
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      final state = AppState();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(home: SyncScreen()),
+        ),
+      );
+
+      final exportFinder = find.text('Export my data');
+      await tester.ensureVisible(exportFinder);
+      await tester.pump();
+      await tester.tap(exportFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Copy'));
+      await tester.pumpAndSettle();
+      expect(clipboard, contains('"app": "Wave"'));
+
+      clipboard = 'something else the user copied';
+      await tester.pump(const Duration(seconds: 61));
+      await tester.pump();
+      expect(clipboard, 'something else the user copied');
     });
 
     testWidgets('Delete all data requires confirmation and clears logs', (
