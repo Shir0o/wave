@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.3](https://github.com/Shir0o/wave/compare/v1.6.2...v1.6.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **privacy:** exclude iOS encryption key from device backups ([#90](https://github.com/Shir0o/wave/issues/90)) ([5ee096f](https://github.com/Shir0o/wave/commit/5ee096f712d0a372a2c8ccef6bb45e224147969d))
+
 ## [1.6.2](https://github.com/Shir0o/wave/compare/v1.6.1...v1.6.2) (2026-12-26)
 
 
