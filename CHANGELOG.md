@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.4](https://github.com/Shir0o/wave/compare/v1.6.3...v1.6.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **privacy:** add direct privacy contact and harden data export (closes [#89](https://github.com/Shir0o/wave/issues/89)) ([#92](https://github.com/Shir0o/wave/issues/92)) ([a76b2d2](https://github.com/Shir0o/wave/commit/a76b2d23486c7a10432346a86ba09a9a069c43ad))
+
 ## [1.6.3](https://github.com/Shir0o/wave/compare/v1.6.2...v1.6.3) (2026-12-27)
 
 
