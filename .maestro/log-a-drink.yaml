@@ -1,0 +1,36 @@
+# Log drinks and find them in today's total and in Trends.
+appId: com.twang.wave
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Ride your hydration wave."
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Dive in"
+    direction: DOWN
+- tapOn: "Dive in"
+
+- tapOn: "I finished \\d+ oz"
+- extendedWaitUntil:
+    visible: "25 of 100 ounces.*"
+    timeout: 20000
+- tapOn: "I finished \\d+ oz"
+- extendedWaitUntil:
+    visible: "50 of 100 ounces.*"
+    timeout: 20000
+
+- tapOn: "Trends"
+- scrollUntilVisible:
+    element: ".*50 ?(oz|ounces|%).*"
+    direction: DOWN
+- extendedWaitUntil:
+    visible: ".*50 ?(oz|ounces|%).*"
+    timeout: 20000
+
+# Today's total is still there after a restart.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "50 of 100 ounces.*"
+    timeout: 60000
