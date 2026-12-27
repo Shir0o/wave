@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:health/health.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
@@ -83,6 +85,11 @@ class AppState extends ChangeNotifier {
 
   // Toast notifications
   String? _toastMessage;
+
+  // Export clipboard auto-clear
+  static const Duration exportClipboardClearDelay = Duration(seconds: 60);
+  Timer? _exportClipboardTimer;
+  String? _pendingExportClipboard;
 
   // Getters
   String get currentScreen => _currentScreen;
@@ -299,6 +306,31 @@ class AppState extends ChangeNotifier {
 
   String exportDataJson() =>
       const JsonEncoder.withIndent('  ').convert(exportData());
+
+  /// Copies plaintext export JSON to the clipboard and clears it after
+  /// [exportClipboardClearDelay] when the clipboard still holds that export.
+  Future<void> copyExportToClipboard(String json) async {
+    await Clipboard.setData(ClipboardData(text: json));
+    _pendingExportClipboard = json;
+    _exportClipboardTimer?.cancel();
+    _exportClipboardTimer = Timer(exportClipboardClearDelay, () async {
+      _exportClipboardTimer = null;
+      final expected = _pendingExportClipboard;
+      _pendingExportClipboard = null;
+      if (expected == null) return;
+      final current = await Clipboard.getData(Clipboard.kTextPlain);
+      if (current?.text == expected) {
+        await Clipboard.setData(const ClipboardData(text: ''));
+      }
+    });
+    showToast('Data copied; clipboard clears in 60 seconds');
+  }
+
+  @override
+  void dispose() {
+    _exportClipboardTimer?.cancel();
+    super.dispose();
+  }
 
   /// Deletes all locally stored logs, settings, and the encryption key.
   Future<void> deleteAllData() async {

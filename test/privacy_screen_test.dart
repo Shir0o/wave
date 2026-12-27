@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -51,7 +53,20 @@ void main() {
         find.textContaining('github.com/Shir0o/wave/security/advisories/new'),
         findsOneWidget,
       );
+      expect(find.textContaining('Tony Wang (Shir0o)'), findsOneWidget);
+      expect(find.textContaining('yilongwang05@gmail.com'), findsOneWidget);
+      expect(
+        find.textContaining('plaintext JSON and are not encrypted'),
+        findsOneWidget,
+      );
       expect(find.textContaining('correct'), findsWidgets);
+      expect(find.text('Contact'), findsOneWidget);
+
+      final policyFile = File('PRIVACY.md').readAsStringSync();
+      expect(policyFile, contains('Tony Wang (Shir0o)'));
+      expect(policyFile, contains('yilongwang05@gmail.com'));
+      expect(policyFile, contains('plaintext JSON and are not encrypted'));
+      expect(policyFile, contains('60 seconds'));
     },
   );
 
