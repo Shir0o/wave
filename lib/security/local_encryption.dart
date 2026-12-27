@@ -9,7 +9,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// on Android). Legacy AES-CBC `v1:` payloads remain decryptable for upgrade.
 class LocalEncryption {
   LocalEncryption({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            iOptions: IOSOptions(
+              accessibility: KeychainAccessibility.unlocked_this_device,
+            ),
+          );
 
   static const String keyName = 'wave.encryption_key';
   static const String _prefix = 'v2:';
