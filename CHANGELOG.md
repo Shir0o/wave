@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.5](https://github.com/Shir0o/wave/compare/v1.6.4...v1.6.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **privacy:** clear export clipboard, drop unused .env, pin Maestro ([#95](https://github.com/Shir0o/wave/issues/95)) ([85e48a7](https://github.com/Shir0o/wave/commit/85e48a7f54e6c2f2632951ed053aeee979b2c41f))
+
 ## [1.6.4](https://github.com/Shir0o/wave/compare/v1.6.3...v1.6.4) (2026-12-27)
 
 
