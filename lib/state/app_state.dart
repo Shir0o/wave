@@ -314,26 +314,34 @@ class AppState extends ChangeNotifier {
     _pendingExportClipboard = json;
     _exportClipboardTimer?.cancel();
     _exportClipboardTimer = Timer(exportClipboardClearDelay, () async {
-      _exportClipboardTimer = null;
-      final expected = _pendingExportClipboard;
-      _pendingExportClipboard = null;
-      if (expected == null) return;
-      final current = await Clipboard.getData(Clipboard.kTextPlain);
-      if (current?.text == expected) {
-        await Clipboard.setData(const ClipboardData(text: ''));
-      }
+      await _clearPendingExportClipboard();
     });
     showToast('Data copied; clipboard clears in 60 seconds');
   }
 
+  /// Cancels the auto-clear timer and clears the clipboard if it still holds
+  /// the pending plaintext export.
+  Future<void> _clearPendingExportClipboard() async {
+    _exportClipboardTimer?.cancel();
+    _exportClipboardTimer = null;
+    final expected = _pendingExportClipboard;
+    _pendingExportClipboard = null;
+    if (expected == null) return;
+    final current = await Clipboard.getData(Clipboard.kTextPlain);
+    if (current?.text == expected) {
+      await Clipboard.setData(const ClipboardData(text: ''));
+    }
+  }
+
   @override
   void dispose() {
-    _exportClipboardTimer?.cancel();
+    unawaited(_clearPendingExportClipboard());
     super.dispose();
   }
 
   /// Deletes all locally stored logs, settings, and the encryption key.
   Future<void> deleteAllData() async {
+    await _clearPendingExportClipboard();
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     await _encryption.deleteKey();

@@ -469,7 +469,7 @@ class SyncScreen extends StatelessWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 220),
                   child: SingleChildScrollView(
-                    child: SelectableText(
+                    child: Text(
                       json,
                       style: waveText(fontSize: 12, color: theme.text2),
                     ),
