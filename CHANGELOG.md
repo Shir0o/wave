@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.6](https://github.com/Shir0o/wave/compare/v1.6.5...v1.6.6) (2026-12-28)
+
+
+### Bug Fixes
+
+* **release:** commit Gemfile.lock and freeze bundle install ([#98](https://github.com/Shir0o/wave/issues/98)) ([780e86d](https://github.com/Shir0o/wave/commit/780e86d4031b9e7c943cce4b0f200307f6156ed8)), refs [#96](https://github.com/Shir0o/wave/issues/96)
+
 ## [1.6.5](https://github.com/Shir0o/wave/compare/v1.6.4...v1.6.5) (2026-12-28)
 
 
