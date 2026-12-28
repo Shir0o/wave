@@ -81,14 +81,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Seed .env for runtime configuration
-        env:
-          ENV_SECRETS: ${{ secrets.ENV_SECRETS }}
-        run: |
-          echo "$ENV_SECRETS" > .env
-          chmod 600 .env
-          echo ".env seeded from secrets."
-
       - name: Assemble CI keystore and key.properties
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
