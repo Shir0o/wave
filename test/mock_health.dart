@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,6 +85,57 @@ void mockPlatformChannels() {
             return true;
           default:
             return null;
+        }
+      });
+}
+
+/// Prefs for a connected user with only the given permission switches on.
+/// The saved descriptions are the old ones, as on an updated phone.
+Map<String, Object> connectedPrefs({
+  double goal = 128,
+  bool activity = false,
+  bool weight = false,
+}) => {
+  'hasCompletedOnboarding': true,
+  'healthConnectConnected': true,
+  'goalOz': goal,
+  'permissions': jsonEncode([
+    {'label': 'Read hydration', 'desc': 'old', 'enabled': false},
+    {'label': 'Write hydration', 'desc': 'old', 'enabled': false},
+    {'label': 'Nutrition', 'desc': 'old', 'enabled': false},
+    {'label': 'Activity & workouts', 'desc': 'old', 'enabled': activity},
+    {'label': 'Body weight', 'desc': 'old', 'enabled': weight},
+  ]),
+};
+
+/// Makes the mocked health plugin report [steps] today and [weightKg].
+void mockHealthReadings({int steps = 0, double? weightKg}) {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(const MethodChannel('flutter_health'), (
+        call,
+      ) async {
+        switch (call.method) {
+          case 'getHealthConnectSdkStatus':
+            return 3;
+          case 'getTotalStepsInInterval':
+            return steps;
+          case 'getData':
+            final now = DateTime.now().millisecondsSinceEpoch;
+            return [
+              if (weightKg != null)
+                {
+                  'uuid': 'w1',
+                  'value': weightKg,
+                  'date_from': now,
+                  'date_to': now,
+                  'source_id': 'scale',
+                  'source_name': 'scale',
+                },
+            ];
+          case 'getDataPage':
+            return null;
+          default:
+            return true;
         }
       });
 }
