@@ -238,83 +238,6 @@ class SyncScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // Other Apps header
-              Text(
-                'OTHER APPS',
-                style: waveText(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: theme.text3,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 10),
-              // Other Apps list
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: state.otherApps.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final app = state.otherApps[index];
-                  final statusText =
-                      app['status'] as String? ?? 'Not available';
-
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: theme.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: theme.shadow,
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () => _showOtherAppDialog(context, theme, index),
-                        borderRadius: BorderRadius.circular(18),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
-                          child: Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                app['name'] as String,
-                                style: waveText(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: theme.text,
-                                ),
-                              ),
-                              Text(
-                                statusText == 'Not available'
-                                    ? 'Not available yet'
-                                    : statusText,
-                                style: waveText(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: theme.text3,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 20),
               // Data & Privacy header
               Text(
                 'DATA & PRIVACY',
@@ -549,41 +472,5 @@ class SyncScreen extends StatelessWidget {
     if (confirmed == true) {
       await state.deleteAllData();
     }
-  }
-
-  void _showOtherAppDialog(
-    BuildContext context,
-    AppThemeColors theme,
-    int index,
-  ) {
-    final state = Provider.of<AppState>(context, listen: false);
-    final app = state.otherApps[index];
-    final name = app['name'] as String;
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: theme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          title: Text(
-            name,
-            style: waveText(fontWeight: FontWeight.w600, color: theme.text),
-          ),
-          content: Text(
-            'Not available yet. $name sync is not implemented in this '
-            'version — this card is a placeholder only.',
-            style: waveText(color: theme.text2, fontSize: 14),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('Close', style: waveText(color: theme.text3)),
-            ),
-          ],
-        );
-      },
-    );
   }
 }

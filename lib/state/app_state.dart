@@ -35,13 +35,9 @@ class AppState extends ChangeNotifier {
   int _reminderInterval = 90; // in minutes
   List<Map<String, dynamic>> _reminders = [];
 
-  // Health Connect & Other Apps settings
+  // Health Connect settings
   bool _healthConnectConnected = false;
   String _lastSyncStr = 'never';
-  // Partner integrations are placeholders until a live SDK is shipped.
-  final List<Map<String, dynamic>> _otherApps = [
-    {'name': 'Fitbit', 'status': 'Not available'},
-  ];
   List<Map<String, dynamic>> _permissions = _defaultPermissions();
   static List<Map<String, dynamic>> _defaultPermissions() => [
     {
@@ -123,7 +119,6 @@ class AppState extends ChangeNotifier {
   List<Map<String, dynamic>> get reminders => _reminders;
   bool get healthConnectConnected => _healthConnectConnected;
   String get lastSyncStr => _lastSyncStr;
-  List<Map<String, dynamic>> get otherApps => _otherApps;
   List<Map<String, dynamic>> get permissions => _permissions;
   String get aiText => _aiText;
   HydrationParseResult? get aiResult => _aiResult;

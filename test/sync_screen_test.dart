@@ -41,7 +41,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('PERMISSIONS'), findsOneWidget);
-        expect(find.text('OTHER APPS'), findsOneWidget);
+        expect(find.text('OTHER APPS'), findsNothing);
         expect(find.text('Replay setup'), findsOneWidget);
 
         // Verify connection card status is Not connected initially (opt-in)
@@ -98,7 +98,7 @@ void main() {
       },
     );
 
-    testWidgets('Tapping Other Apps items shows placeholder dialog', (
+    testWidgets('does not show the removed Fitbit placeholder', (
       WidgetTester tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1200));
@@ -113,20 +113,8 @@ void main() {
         ),
       );
 
-      final fitbitFinder = find.text('Fitbit');
-      await tester.ensureVisible(fitbitFinder);
-      expect(fitbitFinder, findsOneWidget);
-      expect(find.text('Not available yet'), findsOneWidget);
-      await tester.tap(fitbitFinder);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.textContaining('Not available yet'), findsNWidgets(2));
-      expect(find.text('Connect'), findsNothing);
-
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Fitbit'), findsNothing);
+      expect(find.text('OTHER APPS'), findsNothing);
     });
 
     testWidgets('Export dialog warns and copies JSON with auto-clear', (

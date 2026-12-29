@@ -97,9 +97,8 @@ back to the daily hydration insight.
 ### Sync (`sync_screen.dart`)
 Health Connect card (switch, status, "Each milestone saves as one water entry.
 Exact logs save as they are.", last sync + Sync now). **PERMISSIONS** (Read /
-Write hydration and the other stored toggles). **OTHER APPS**: Fitbit — "Not
-available yet" (placeholder dialog). **DATA & PRIVACY**: Export my data, Privacy
-Policy, Replay setup, Delete all data (confirm dialog).
+Write hydration and the other stored toggles). **DATA & PRIVACY**: Export my
+data, Privacy Policy, Replay setup, Delete all data (confirm dialog).
 
 ### Privacy (`privacy_screen.dart`)
 Same card look: back button, "Notice at Collection" header, one card per policy
