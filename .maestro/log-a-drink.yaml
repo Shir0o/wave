@@ -34,3 +34,17 @@ appId: com.twang.wave
 - extendedWaitUntil:
     visible: "50 of 100 ounces.*"
     timeout: 60000
+
+# A drink that isn't a full checkpoint counts too.
+- scrollUntilVisible:
+    element: "Log an exact amount"
+    direction: DOWN
+- tapOn: "Log an exact amount"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 20000
+- inputText: "10"
+- tapOn: "Log"
+- scrollUntilVisible:
+    element: "60 of 100 ounces.*"
+    direction: UP

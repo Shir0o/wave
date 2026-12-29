@@ -15,7 +15,7 @@ milestone model, the screens and the visual tokens. Code lives in
   the goal**, so finishing every checkpoint == reaching the goal.
 - **Progress is derived from total intake**, not from a tap counter. A checkpoint
   is "done" when the day's hydration total reaches its threshold (tolerant of
-  float error). Therefore **exact logs (Smart log) count** toward checkpoints.
+  float error). Therefore **exact logs count** toward checkpoints.
 - **Logging a checkpoint** adds one Water entry (source `Milestone`) sized to the
   next checkpoint's step. No-op when all are done.
 - **Undo** removes today's most recent `Milestone` entry only; exact logs are
@@ -28,8 +28,7 @@ milestone model, the screens and the visual tokens. Code lives in
 - **Behind.** The next checkpoint is "behind" once its target time has passed.
   This is shown on Today only; there are no notifications.
 - **Every-drink mode.** `LoggingMode.everyDrink` restores per-drink logging on
-  Today (quick-add sizes). Checkpoint UI is hidden on Today and the Smart log
-  checkpoint card.
+  Today (quick-add sizes). Checkpoint UI is hidden on Today.
 - **Health Connect.** When connected, **each checkpoint saves as one water
   entry**; exact logs save as they are.
 - **Notifications are not sent in this version.** UI must never imply otherwise.
@@ -67,15 +66,11 @@ shows "Up next · by {target}", the rest "by {target}"); **Undo last** and **Log
 exact amount**. Every-drink mode keeps the previous home screen (wave hero,
 quick-add sizes, drink list).
 
-### Log an exact amount (`smart_log_screen.dart`)
-Back, title "Log an exact amount", subtitle "For anything off-plan. It counts
-toward your next checkpoint." A describe-your-drink input and example chips feed
-the offline parser. Results ("WE FOUND") list parsed drinks with a **Total
-+X oz**. In milestone mode (and while checkpoints remain) a card shows the effect:
-"Checkpoint k · T oz", "N oz to go" (or "Reached"), a progress bar and
-"so far + added = total". Hidden when all checkpoints are done or in every-drink
-mode. Primary button: **Log X oz**; **Clear** is secondary. "Last session"
-repeats recent drinks.
+### Log an exact amount (dialog on Today)
+Title "Log an exact amount", one "Amount (oz)" field (1 to 200),
+**Cancel** and **Log**. Adds one Water entry (source `Exact amount`) that counts
+toward the next checkpoint. Tap the drink in the list to change its name or
+hydration.
 
 ### Reminders (`reminders_screen.dart`)
 Honest banner: "Notifications aren't sent in this version. Target times show on

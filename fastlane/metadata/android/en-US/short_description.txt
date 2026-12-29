@@ -1,1 +1,1 @@
-Smart hydration tracking with natural logging, fluid waves, and reminders.
+Simple hydration tracking with one-tap checkpoints and fluid waves.

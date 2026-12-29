@@ -12,7 +12,6 @@ import 'package:wave/models/drink_entry.dart';
 import 'package:wave/screens/home_screen.dart';
 import 'package:wave/screens/onboarding_screen.dart';
 import 'package:wave/screens/reminders_screen.dart';
-import 'package:wave/screens/smart_log_screen.dart';
 import 'package:wave/screens/sync_screen.dart';
 import 'package:wave/screens/trends_screen.dart';
 import 'package:wave/state/app_state.dart';
@@ -21,10 +20,6 @@ import 'package:wave/theme/wave_theme.dart';
 import 'package:wave/utils/milestones.dart' show LoggingMode;
 
 import 'mock_health.dart';
-
-Finder _logButton() => find.byWidgetPredicate(
-  (w) => w is Text && RegExp(r'^Log \d+ oz$').hasMatch(w.data ?? ''),
-);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -303,41 +298,6 @@ void main() {
           },
         ),
         (
-          name: 'smart_log_input',
-          home: () => const SmartLogScreen(),
-          seed: (AppState state) {},
-        ),
-        (
-          name: 'smart_log_result',
-          home: () => const SmartLogScreen(),
-          seed: (AppState state) {
-            final now = DateTime.now();
-            state.entries.addAll([
-              DrinkEntry(
-                id: 'small_smart_latte',
-                name: 'Iced Latte',
-                icon: 'local_cafe',
-                oz: 16.0,
-                hydration: 12.8,
-                time: now,
-                source: 'AI log',
-                batch: 1,
-              ),
-              DrinkEntry(
-                id: 'small_smart_water',
-                name: 'Sparkling water',
-                icon: 'water_drop',
-                oz: 16.9,
-                hydration: 16.9,
-                time: now,
-                source: 'AI log',
-                batch: 1,
-              ),
-            ]);
-            state.setAiText('two glasses of water');
-          },
-        ),
-        (
           name: 'reminders',
           home: () => const RemindersScreen(),
           seed: (AppState state) {},
@@ -474,6 +434,51 @@ void main() {
     }
   });
 
+  testWidgets('Small viewport large font screen: exact amount dialog', (
+    WidgetTester tester,
+  ) async {
+    await _pumpSmallScreen(
+      tester,
+      home: const HomeScreen(),
+      seed: (AppState state) {},
+    );
+
+    final exactFinder = find.text('Log an exact amount');
+    await tester.ensureVisible(exactFinder);
+    await tester.pump();
+    await tester.tap(exactFinder);
+    await _pumpFrames(tester, const Duration(milliseconds: 400));
+
+    Object? exception;
+    while ((exception = tester.takeException()) != null) {
+      fail('[exact_amount_dialog] Layout/rendering exception: $exception');
+    }
+    expect(find.byType(AlertDialog), findsOneWidget);
+
+    if (autoUpdateGoldenFiles) {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/small_large_font_exact_amount_dialog.png'),
+      );
+    }
+
+    final semanticsHandle = tester.ensureSemantics();
+    try {
+      await expectLater(
+        tester,
+        meetsGuideline(androidTapTargetGuideline),
+        reason: '[exact_amount_dialog] tap target guideline failed',
+      );
+      await expectLater(
+        tester,
+        meetsGuideline(textContrastGuideline),
+        reason: '[exact_amount_dialog] text contrast guideline failed',
+      );
+    } finally {
+      semanticsHandle.dispose();
+    }
+  });
+
   // Interactive end-to-end click-through audit at phone size. Each primary
   // screen, sheet and dialog is reached the way a person would reach it, then
   // checked for layout exceptions, tap-target size, text contrast, and a golden
@@ -575,42 +580,6 @@ void main() {
         await audit.step('04_quick_add_glass');
         expect(state.entries.length, entriesBeforeQuickAdd + 1);
         expect(state.toastMessage, isNotNull);
-        await _pumpFrames(tester, const Duration(milliseconds: 2100));
-
-        // 05 - Smart log banner opens the smart log screen.
-        await tester.tap(
-          find.descendant(
-            of: find.byType(HomeScreen),
-            matching: find.text('Smart log'),
-          ),
-        );
-        await audit.step('05_smart_log');
-        expect(state.currentScreen, 'log');
-
-        // 06 - Suggestion chip parses into a result card.
-        final chipFinder = find.descendant(
-          of: find.byType(SmartLogScreen),
-          matching: find.text('500 ml sparkling water'),
-        );
-        await tester.ensureVisible(chipFinder);
-        await tester.pump();
-        await tester.tap(chipFinder);
-        await audit.step('06_smart_log_result');
-        expect(state.aiResult, isNotNull);
-        expect(state.aiResult!.items, isNotEmpty);
-
-        // 07 - Confirm the parsed batch and return home.
-        final entriesBeforeAiLog = state.entries.length;
-        final logAllFinder = find.descendant(
-          of: find.byType(SmartLogScreen),
-          matching: _logButton(),
-        );
-        await tester.ensureVisible(logAllFinder);
-        await tester.pump();
-        await tester.tap(logAllFinder);
-        await audit.step('07_home_after_smart_log');
-        expect(state.currentScreen, 'home');
-        expect(state.entries.length, greaterThan(entriesBeforeAiLog));
         await _pumpFrames(tester, const Duration(milliseconds: 2100));
 
         // 08 - Primary tab: reminders.
@@ -755,21 +724,6 @@ void main() {
         await audit.step('21_home_after_onboarding');
         expect(state.currentScreen, 'home');
         await _pumpFrames(tester, const Duration(milliseconds: 2600));
-
-        // 22 - Central FAB opens smart log.
-        await tester.tap(find.byType(FloatingActionButton));
-        await audit.step('22_smart_log_from_fab');
-        expect(state.currentScreen, 'log');
-
-        // 23 - Back arrow returns home.
-        await tester.tap(
-          find.descendant(
-            of: find.byType(SmartLogScreen),
-            matching: find.byIcon(Icons.arrow_back_rounded),
-          ),
-        );
-        await audit.step('23_home_from_smart_log');
-        expect(state.currentScreen, 'home');
 
         // 24 - Swipe to delete a logged drink.
         final entriesBeforeSwipe = state.entries.length;

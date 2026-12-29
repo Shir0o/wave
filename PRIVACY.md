@@ -12,7 +12,7 @@ When you use Wave we collect the information you enter into the app:
 
 - **Hydration and health logs**: drink name, type, volume, hydration value,
   caffeine estimate, timestamp, batch grouping, and source (for example
-  Quick add, Smart log, Repeat, or Health Connect).
+  Quick add, Milestone, Exact amount, or Health Connect).
 - **App settings**: daily hydration goal, unit preference, theme, reminder
   schedule and active hours, and Health Connect permission toggles.
 - **Optional Health Connect / Apple Health data**: only when you explicitly
@@ -32,7 +32,7 @@ personal information.
 Wave uses the data above only to:
 
 - show your hydration progress, history, trends, and streaks;
-- store your reminder schedule and power the on-device Smart log parser;
+- store your reminder schedule;
 - optionally sync hydration and related health data with Health Connect or
   Apple Health when you grant permission; and
 - personalize your daily goal if you enable activity or weight permissions.

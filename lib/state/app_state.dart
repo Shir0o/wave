@@ -9,7 +9,6 @@ import 'package:health/health.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
 import 'package:wave/security/local_encryption.dart';
-import 'package:wave/utils/hydration_parser.dart';
 import 'package:wave/utils/milestones.dart' as ms;
 
 class AppState extends ChangeNotifier {
@@ -75,10 +74,6 @@ class AppState extends ChangeNotifier {
   int _syncedSteps = 0;
   double _syncedWeightLbs = 0.0;
 
-  // AI log screen transient states
-  String _aiText = '';
-  HydrationParseResult? _aiResult;
-
   // Onboarding temporary states
   double _onbGoal = 100.0;
   bool _onbConnect = false;
@@ -125,8 +120,6 @@ class AppState extends ChangeNotifier {
   String get lastSyncStr => _lastSyncStr;
   List<Map<String, dynamic>> get otherApps => _otherApps;
   List<Map<String, dynamic>> get permissions => _permissions;
-  String get aiText => _aiText;
-  HydrationParseResult? get aiResult => _aiResult;
   double get onbGoal => _onbGoal;
   bool get onbConnect => _onbConnect;
   String? get toastMessage => _toastMessage;
@@ -364,8 +357,6 @@ class AppState extends ChangeNotifier {
     _permissions = _defaultPermissions();
     _syncedSteps = 0;
     _syncedWeightLbs = 0.0;
-    _aiText = '';
-    _aiResult = null;
 
     showToast('All data deleted');
     notifyListeners();
@@ -417,60 +408,6 @@ class AppState extends ChangeNotifier {
       _saveToPrefs();
       notifyListeners();
     }
-  }
-
-  // Batch tracking helpers
-  int nextBatch() {
-    return _entries.fold(0, (max, e) => e.batch > max ? e.batch : max) + 1;
-  }
-
-  List<DrinkEntry> lastBatchEntries() {
-    if (_entries.isEmpty) return [];
-    int maxBatch = _entries.fold(0, (max, e) => e.batch > max ? e.batch : max);
-    return _entries.where((e) => e.batch == maxBatch).toList();
-  }
-
-  void repeatLast() {
-    final group = lastBatchEntries();
-    if (group.isEmpty) return;
-    final now = DateTime.now();
-    final batch = nextBatch();
-    double totalHydration = 0.0;
-    for (final e in group) {
-      final newEntry = DrinkEntry(
-        id: '${now.microsecondsSinceEpoch}_${e.name}',
-        name: e.name,
-        icon: e.icon,
-        oz: e.oz,
-        hydration: e.hydration,
-        time: now,
-        source: 'Repeat',
-        batch: batch,
-      );
-      _entries.add(newEntry);
-      _postLogToHealthConnect(newEntry);
-      totalHydration += e.hydration;
-    }
-    showToast('Repeated +${totalHydration.round()} oz');
-    _currentScreen = 'home';
-    _saveToPrefs();
-    notifyListeners();
-  }
-
-  void repeatOne(DrinkEntry entry) {
-    final now = DateTime.now();
-    final batch = nextBatch();
-    final newEntry = DrinkEntry(
-      id: '${now.microsecondsSinceEpoch}_${entry.name}',
-      name: entry.name,
-      icon: entry.icon,
-      oz: entry.oz,
-      hydration: entry.hydration,
-      time: now,
-      source: 'Repeat',
-      batch: batch,
-    );
-    addDrinkEntry(newEntry);
   }
 
   // Add Log Entry
@@ -590,6 +527,21 @@ class AppState extends ChangeNotifier {
     );
   }
 
+  /// Logs [oz] of water for a drink that isn't a full checkpoint.
+  void logExactAmount(double oz) {
+    addDrinkEntry(
+      DrinkEntry(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        name: 'Water',
+        icon: 'water_drop',
+        oz: oz,
+        hydration: oz,
+        time: DateTime.now(),
+        source: 'Exact amount',
+      ),
+    );
+  }
+
   // Remove Entry
   void removeEntry(String id) {
     _entries.removeWhere((e) => e.id == id);
@@ -611,49 +563,6 @@ class AppState extends ChangeNotifier {
       oz: oz,
       hydration: hydration,
     );
-    _saveToPrefs();
-    notifyListeners();
-  }
-
-  // AI Input parsing
-  void setAiText(String text) {
-    _aiText = text;
-    if (text.trim().isNotEmpty) {
-      _aiResult = HydrationParser.parse(text);
-    } else {
-      _aiResult = null;
-    }
-    notifyListeners();
-  }
-
-  void clearAi() {
-    _aiText = '';
-    _aiResult = null;
-    notifyListeners();
-  }
-
-  void confirmAiLog() {
-    if (_aiResult == null || _aiResult!.items.isEmpty) return;
-    final now = DateTime.now();
-    final batch = nextBatch();
-    for (final parsed in _aiResult!.items) {
-      final entry = DrinkEntry(
-        id: '${now.microsecondsSinceEpoch}_${parsed.name}',
-        name: parsed.name,
-        icon: parsed.icon,
-        oz: parsed.oz,
-        hydration: parsed.hydration,
-        time: now,
-        source: 'AI log',
-        batch: batch,
-      );
-      _entries.add(entry);
-      _postLogToHealthConnect(entry);
-    }
-    showToast('Logged +${_aiResult!.hydration.round()} oz');
-    _aiText = '';
-    _aiResult = null;
-    _currentScreen = 'home';
     _saveToPrefs();
     notifyListeners();
   }

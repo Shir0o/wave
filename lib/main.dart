@@ -4,7 +4,6 @@ import 'package:wave/screens/home_screen.dart';
 import 'package:wave/screens/onboarding_screen.dart';
 import 'package:wave/screens/reminders_screen.dart';
 import 'package:wave/screens/setup_screen.dart';
-import 'package:wave/screens/smart_log_screen.dart';
 import 'package:wave/screens/sync_screen.dart';
 import 'package:wave/screens/trends_screen.dart';
 import 'package:wave/state/app_state.dart';
@@ -68,10 +67,6 @@ class MainNavigationWrapper extends StatelessWidget {
       case 'sync':
         activeIndex = 3;
         break;
-      case 'log':
-        activeIndex = 4;
-        break;
-
       default:
         activeIndex = 0;
     }
@@ -83,7 +78,6 @@ class MainNavigationWrapper extends StatelessWidget {
         RemindersScreen(),
         TrendsScreen(),
         SyncScreen(),
-        SmartLogScreen(),
       ],
     );
 
@@ -141,39 +135,6 @@ class MainNavigationWrapper extends StatelessWidget {
             ),
         ],
       ),
-      // Floating central smart log button
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => state.navigateTo('log'),
-        elevation: 0,
-        shape: const CircleBorder(),
-        backgroundColor: Colors.transparent,
-        child: Container(
-          width: 62,
-          height: 62,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: theme.surface, width: 4),
-            gradient: LinearGradient(
-              colors: [theme.brandGradStart, theme.brandGradEnd],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF1F8FD0).withOpacity(0.4),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: const Icon(
-            Icons.auto_awesome_rounded,
-            color: Colors.white,
-            size: 30,
-          ),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       // Custom Navigation Bar
       bottomNavigationBar: BottomAppBar(
         color: theme.surface,
@@ -217,7 +178,6 @@ class MainNavigationWrapper extends StatelessWidget {
                     state: state,
                   ),
                 ),
-                const SizedBox(width: 48), // spacer for central FAB
                 Expanded(
                   child: _buildNavItem(
                     context,
