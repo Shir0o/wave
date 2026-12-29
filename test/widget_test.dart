@@ -104,10 +104,11 @@ void main() {
       expect(state.currentScreen, 'stats');
       expect(find.text('STREAK'), findsOneWidget);
 
-      // 6. Navigate to Sync screen
-      final syncTabFinder = find.text('Sync');
-      expect(syncTabFinder, findsOneWidget);
-      await tester.tap(syncTabFinder);
+      // 6. Navigate to Settings screen
+      final settingsTabFinder = find.text('Settings');
+      expect(settingsTabFinder, findsOneWidget);
+      expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
+      await tester.tap(settingsTabFinder);
       await tester.pump(const Duration(milliseconds: 200));
       expect(state.currentScreen, 'sync');
       expect(find.text('Health Connect'), findsWidgets);

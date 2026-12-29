@@ -81,7 +81,6 @@ class AppState extends ChangeNotifier {
 
   // Onboarding temporary states
   double _onbGoal = 100.0;
-  bool _onbConnect = false;
 
   // Toast notifications
   String? _toastMessage;
@@ -128,7 +127,6 @@ class AppState extends ChangeNotifier {
   String get aiText => _aiText;
   HydrationParseResult? get aiResult => _aiResult;
   double get onbGoal => _onbGoal;
-  bool get onbConnect => _onbConnect;
   String? get toastMessage => _toastMessage;
 
   // Constructor loads persisted settings
@@ -377,7 +375,6 @@ class AppState extends ChangeNotifier {
     _currentScreen = screenName;
     if (screenName == 'onboard') {
       _onbGoal = _goalOz;
-      _onbConnect = _healthConnectConnected;
     }
     notifyListeners();
   }
@@ -728,60 +725,110 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<bool> _requestHealthPermissions() async {
+  /// The access Wave has for each permission, without asking for any: true,
+  /// false, or null for read access on iOS, which Apple does not disclose.
+  Future<List<bool?>> _healthAccess() async => [
+    for (int i = 0; i < _permissions.length; i++)
+      await Health().hasPermissions(
+        _mapPermissionToTypes(i),
+        permissions: _mapPermissionToAccess(i),
+      ),
+  ];
+
+  /// Whether the permission at [index] is in use: connected and switched on.
+  bool isPermissionOn(int index) =>
+      _healthConnectConnected && _permissions[index]['enabled'] == true;
+
+  bool _isAskingForHealthAccess = false;
+
+  /// Turns on the permission at [index], or Health Connect as a whole when
+  /// [index] is null. Opens at most one request, and none for access that was
+  /// already granted. The first request covers every permission, so the user
+  /// picks what to share on Health Connect's own screen; the switches then
+  /// follow what was granted.
+  Future<void> _turnOnHealth([int? index]) async {
+    if (_isAskingForHealthAccess) return;
+    _isAskingForHealthAccess = true;
     try {
-      if (Platform.isAndroid) {
-        bool available = await Health().isHealthConnectAvailable();
-        if (!available) {
-          if (kDebugMode) {
-            debugPrint('Health Connect is not available on this device');
-          }
-          return false;
-        }
+      if (!await Health().isHealthConnectAvailable()) {
+        showToast('Health Connect unavailable');
+        return;
       }
 
-      for (int i = 0; i < _permissions.length; i++) {
-        if (_permissions[i]['enabled'] != true) continue;
-        final typesForPerm = _mapPermissionToTypes(i);
-        final accessForPerm = _mapPermissionToAccess(i);
-        if (typesForPerm.isEmpty) continue;
+      final all = Iterable<int>.generate(_permissions.length);
+      final before = await _healthAccess();
+      final onlyOne =
+          index != null && (_healthConnectConnected || before.contains(true));
+      final wanted = onlyOne ? [index] : all;
 
-        bool? hasPerms = await Health().hasPermissions(
-          typesForPerm,
-          permissions: accessForPerm,
+      var access = before;
+      var answered = false;
+      if (!wanted.any((i) => before[i] == true) ||
+          wanted.any((i) => before[i] == null)) {
+        answered = await Health().requestAuthorization(
+          wanted.expand(_mapPermissionToTypes).toList(),
+          permissions: wanted.expand(_mapPermissionToAccess).toList(),
         );
-        if (hasPerms == true) continue;
-
-        bool granted = await Health().requestAuthorization(
-          typesForPerm,
-          permissions: accessForPerm,
-        );
-        if (!granted) return false;
+        access = await _healthAccess();
       }
-      return true;
+      // iOS never says whether read access was granted, so once the request has
+      // been answered an undisclosed one counts as allowed, not as denied.
+      final allowed = wanted.where((i) => access[i] ?? answered).toSet();
+      if (allowed.isEmpty) {
+        showToast('Not allowed. You can change this in Health Connect');
+        return;
+      }
+
+      // Reconnecting keeps a permission off if it was switched off in Wave.
+      bool wasOn(int i) => i == index || _permissions[i]['enabled'] == true;
+      final kept = allowed.where(wasOn).toSet();
+      final isFirstRequest = before.every((a) => a == false);
+      final on = isFirstRequest || kept.isEmpty ? allowed : kept;
+      for (final i in all) {
+        if (onlyOne && _healthConnectConnected && i != index) continue;
+        _permissions[i]['enabled'] = on.contains(i);
+      }
+      showToast(
+        _healthConnectConnected
+            ? 'Permission granted'
+            : 'Connected to Health Connect',
+      );
+      _healthConnectConnected = true;
+      _saveToPrefs();
+      notifyListeners();
+      syncNow();
     } catch (_) {
       if (kDebugMode) {
         debugPrint('Error requesting health permissions');
       }
-      return false;
+      showToast('Health Connect unavailable');
+    } finally {
+      _isAskingForHealthAccess = false;
     }
   }
 
-  void toggleHealthConnect() async {
-    if (!_healthConnectConnected) {
-      bool granted = await _requestHealthPermissions();
-      if (granted) {
-        _healthConnectConnected = true;
-        _lastSyncStr = 'just now';
-        showToast('Connected to Health Connect');
-        syncNow();
-      } else {
-        showToast('Permission denied');
-      }
-    } else {
-      _healthConnectConnected = false;
-      showToast('Disconnected');
+  /// Switches off every permission whose access is gone, for example after it
+  /// was removed in Health Connect, and disconnects when none is left.
+  Future<void> _dropRevokedPermissions() async {
+    final access = await _healthAccess();
+    for (int i = 0; i < _permissions.length; i++) {
+      if (access[i] == false) _permissions[i]['enabled'] = false;
     }
+    _disconnectIfNothingIsOn();
+    _saveToPrefs();
+    notifyListeners();
+  }
+
+  void _disconnectIfNothingIsOn() {
+    if (!_permissions.any((p) => p['enabled'] == true)) {
+      _healthConnectConnected = false;
+    }
+  }
+
+  Future<void> toggleHealthConnect() async {
+    if (!_healthConnectConnected) return _turnOnHealth();
+    _healthConnectConnected = false;
+    showToast('Disconnected');
     _saveToPrefs();
     notifyListeners();
   }
@@ -798,6 +845,13 @@ class AppState extends ChangeNotifier {
           }
           return;
         }
+      }
+      await _dropRevokedPermissions();
+      if (!_healthConnectConnected) {
+        if (!silent) {
+          showToast('Health Connect access is off');
+        }
+        return;
       }
       final now = DateTime.now();
       final midnight = DateTime(now.year, now.month, now.day);
@@ -883,29 +937,12 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  void togglePermission(int index) async {
-    final bool newval = !_permissions[index]['enabled'];
-    _permissions[index]['enabled'] = newval;
+  Future<void> togglePermission(int index) async {
+    if (!isPermissionOn(index)) return _turnOnHealth(index);
+    _permissions[index]['enabled'] = false;
+    _disconnectIfNothingIsOn();
     _saveToPrefs();
     notifyListeners();
-
-    if (_healthConnectConnected && newval) {
-      final types = _mapPermissionToTypes(index);
-      final access = _mapPermissionToAccess(index);
-      bool granted = await Health().requestAuthorization(
-        types,
-        permissions: access,
-      );
-      if (granted) {
-        showToast('Permission granted');
-        syncNow();
-      } else {
-        _permissions[index]['enabled'] = false;
-        _saveToPrefs();
-        notifyListeners();
-        showToast('Permission denied');
-      }
-    }
   }
 
   // Onboarding controls
@@ -914,29 +951,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleOnbConnect() {
-    _onbConnect = !_onbConnect;
-    notifyListeners();
-  }
-
   Future<void> finishOnboarding() async {
     _goalOz = _onbGoal;
-    _healthConnectConnected = _onbConnect;
     _hasCompletedOnboarding = true;
     _currentScreen = 'home';
     showToast("You're all set");
     await _saveToPrefs();
     notifyListeners();
-    if (_healthConnectConnected) {
-      bool granted = await _requestHealthPermissions();
-      if (granted) {
-        syncNow();
-      } else {
-        _healthConnectConnected = false;
-        await _saveToPrefs();
-        notifyListeners();
-      }
-    }
   }
 
   // Milestone logging

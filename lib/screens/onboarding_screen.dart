@@ -241,8 +241,9 @@ class OnboardingScreen extends StatelessWidget {
                               Semantics(
                                 label: 'Sync to Health Connect',
                                 child: Switch(
-                                  value: state.onbConnect,
-                                  onChanged: (val) => state.toggleOnbConnect(),
+                                  value: state.healthConnectConnected,
+                                  onChanged: (val) =>
+                                      state.toggleHealthConnect(),
                                   activeColor: Colors.white,
                                   activeTrackColor: theme.accent,
                                   inactiveThumbColor: Colors.white,

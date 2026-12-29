@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:encrypt/encrypt.dart' as enc;
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -42,7 +41,6 @@ void main() {
         expect(state.aiText, '');
         expect(state.aiResult, isNull);
         expect(state.onbGoal, 100.0);
-        expect(state.onbConnect, false);
         expect(state.toastMessage, isNull);
         expect(state.exportData()['entries'], isEmpty);
       },
@@ -87,7 +85,6 @@ void main() {
       state.navigateTo('onboard');
       expect(state.currentScreen, 'onboard');
       expect(state.onbGoal, state.goalOz);
-      expect(state.onbConnect, state.healthConnectConnected);
     });
 
     test('showToast sets and clears toastMessage after delay', () async {
@@ -284,7 +281,7 @@ void main() {
         await Future.delayed(const Duration(milliseconds: 100));
         expect(state.healthConnectConnected, false);
 
-        // Opt in (async path — _requestHealthPermissions is awaited internally)
+        // Opt in
         state.toggleHealthConnect();
         await Future.delayed(const Duration(milliseconds: 100));
         expect(state.healthConnectConnected, true);
@@ -307,13 +304,6 @@ void main() {
       },
     );
 
-    test('togglePermission flips the toggle at the index', () {
-      final state = AppState();
-      final initial = state.permissions[1]['enabled'];
-      state.togglePermission(1);
-      expect(state.permissions[1]['enabled'], !initial);
-    });
-
     test('Health Connect permissions default to all opt-in', () async {
       final state = AppState();
       await Future.delayed(const Duration(milliseconds: 50));
@@ -326,49 +316,6 @@ void main() {
         );
       }
     });
-
-    test(
-      'connecting requests each enabled Health Connect scope separately',
-      () async {
-        final requests = <List<String>>[];
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(const MethodChannel('flutter_health'), (
-              call,
-            ) async {
-              switch (call.method) {
-                case 'hasPermissions':
-                  return false;
-                case 'requestAuthorization':
-                  final args = Map<String, dynamic>.from(call.arguments as Map);
-                  requests.add(List<String>.from(args['types'] as List));
-                  return true;
-                case 'getHealthConnectSdkStatus':
-                  return 3;
-                case 'getData':
-                  return [];
-                case 'getTotalStepsInInterval':
-                  return 0;
-                default:
-                  return true;
-              }
-            });
-        addTearDown(mockPlatformChannels);
-
-        final state = AppState();
-        await Future.delayed(const Duration(milliseconds: 100));
-        state.togglePermission(0);
-        state.togglePermission(1);
-        expect(state.permissions[0]['enabled'], true);
-        expect(state.permissions[1]['enabled'], true);
-
-        state.toggleHealthConnect();
-        await Future.delayed(const Duration(milliseconds: 200));
-
-        expect(state.healthConnectConnected, true);
-        expect(requests, hasLength(2));
-        await state.syncNow();
-      },
-    );
 
     test('adjustOnbGoal adjusts goal within limits of 48 and 200', () {
       final state = AppState();
@@ -384,13 +331,6 @@ void main() {
       expect(state.onbGoal, 200.0);
     });
 
-    test('toggleOnbConnect flips the connect toggle', () {
-      final state = AppState();
-      final initial = state.onbConnect;
-      state.toggleOnbConnect();
-      expect(state.onbConnect, !initial);
-    });
-
     test('finishOnboarding copies values to state and navigates home', () {
       final state = AppState();
       state.adjustOnbGoal(50.0); // onboard goal is 150
@@ -402,43 +342,6 @@ void main() {
       expect(state.currentScreen, 'home');
       expect(state.toastMessage, "You're all set");
     });
-
-    test(
-      'finishOnboarding resets connection when Health permissions denied',
-      () async {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(const MethodChannel('flutter_health'), (
-              call,
-            ) async {
-              switch (call.method) {
-                case 'hasPermissions':
-                case 'requestAuthorization':
-                  return false;
-                case 'getHealthConnectSdkStatus':
-                  return 3;
-                case 'getData':
-                  return [];
-                case 'getTotalStepsInInterval':
-                  return 0;
-                default:
-                  return true;
-              }
-            });
-        addTearDown(mockPlatformChannels);
-
-        final state = AppState();
-        await Future.delayed(const Duration(milliseconds: 100));
-        state.togglePermission(0);
-        state.toggleOnbConnect();
-        expect(state.onbConnect, true);
-
-        await state.finishOnboarding();
-        expect(state.healthConnectConnected, false);
-
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getBool('healthConnectConnected'), false);
-      },
-    );
 
     test('totalConsumedToday and weeklyHydrationData calculations', () {
       final state = AppState();
@@ -880,9 +783,8 @@ void main() {
         state.adjustOnbGoal(10.0);
         expect(state.onbGoal, initialGoal + 10.0);
 
-        final initialConnect = state.onbConnect;
-        state.toggleOnbConnect();
-        expect(state.onbConnect, !initialConnect);
+        await state.toggleHealthConnect();
+        expect(state.healthConnectConnected, true);
 
         await state.finishOnboarding();
         expect(state.goalOz, initialGoal + 10.0);
@@ -935,15 +837,6 @@ void main() {
       expect(persisted.name, 'Decaf coffee');
       expect(persisted.oz, 16.0);
       expect(persisted.hydration, 14.0);
-    });
-
-    test('togglePermission flips permission state', () async {
-      final state = AppState();
-      await Future.delayed(const Duration(milliseconds: 50));
-
-      final initialPerm = state.permissions[0]['enabled'];
-      state.togglePermission(0);
-      expect(state.permissions[0]['enabled'], !initialPerm);
     });
   });
 }

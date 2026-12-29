@@ -48,7 +48,7 @@ contains the exported data.
 
 We retain your data on your device until you delete it or uninstall the app.
 You can export your data or delete all locally stored data at any time from
-the **Sync → Data & Privacy** section. Deleting all data removes your logs,
+the **Settings → Data & Privacy** section. Deleting all data removes your logs,
 settings, and the local encryption key from Wave. It does not remove records
 Wave already wrote to Health Connect or Apple Health; those records remain in
 those platforms and are governed by the permissions you grant there. You can
@@ -64,8 +64,8 @@ opt out of sale or sharing. Wave does not sell or share personal information
 and does not discriminate against users who exercise these rights.
 
 You can exercise access, correction, and deletion rights directly in the app:
-use **Export data** and **Delete all data** in **Sync → Data & Privacy**, and
-tap any logged drink on the Home screen to correct its name, volume, or
+use **Export data** and **Delete all data** in **Settings → Data & Privacy**,
+and tap any logged drink on the Home screen to correct its name, volume, or
 hydration value. For any other request, contact the operator using the
 details in [Contact](#contact) below.
 

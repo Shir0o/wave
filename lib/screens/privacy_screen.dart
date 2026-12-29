@@ -34,10 +34,10 @@ const List<PolicySection> privacyPolicySections = [
     'Storage and retention',
     'Hydration logs are encrypted at rest on your device with a key held in '
         'the platform secure keystore. Android Auto Backup is disabled. Data '
-        'is kept until you delete it in Sync → Data & Privacy or uninstall '
-        'the app. Deleting Wave data does not remove records already written '
-        'to Health Connect or Apple Health; those are managed by their '
-        'platforms. Data exports are plaintext JSON and are not encrypted; '
+        'is kept until you delete it in Settings → Data & Privacy or '
+        'uninstall the app. Deleting Wave data does not remove records '
+        'already written to Health Connect or Apple Health; those are managed '
+        'by their platforms. Data exports are plaintext JSON and are not encrypted; '
         'clipboard copies are cleared automatically after 60 seconds.',
   ),
   PolicySection(
@@ -45,7 +45,7 @@ const List<PolicySection> privacyPolicySections = [
     'California residents may request to know, access, correct, or delete '
         'their personal information under the CCPA/CPRA and CalOPPA. You can '
         'export or delete all locally stored data directly from '
-        'Sync → Data & Privacy, and correct any logged drink in place by '
+        'Settings → Data & Privacy, and correct any logged drink in place by '
         'tapping it on Home. We do not sell or share personal information '
         'and do not discriminate against users who exercise these rights. '
         'For other requests, use the contact details below.',

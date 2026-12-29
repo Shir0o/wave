@@ -48,7 +48,16 @@ class MainNavigationWrapper extends StatelessWidget {
 
     // Handle full-screen transitions outside bottom nav
     if (state.currentScreen == 'onboard') {
-      return const OnboardingScreen();
+      return Material(
+        child: Stack(
+          children: [
+            const OnboardingScreen(),
+            // Says why the Health Connect switch went back off.
+            if (state.toastMessage != null)
+              _buildToast(state.toastMessage!, theme),
+          ],
+        ),
+      );
     }
     if (state.currentScreen == 'setup') {
       return const SetupScreen();
@@ -95,50 +104,7 @@ class MainNavigationWrapper extends StatelessWidget {
           body,
           // Toast Notification Overlay
           if (state.toastMessage != null)
-            Positioned(
-              bottom: 100,
-              left: 20,
-              right: 20,
-              child: Center(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0.0, end: 1.0),
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOut,
-                  builder: (context, val, child) {
-                    return Transform.translate(
-                      offset: Offset(0, 10 * (1 - val)),
-                      child: Opacity(opacity: val, child: child),
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.toastBg,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.28),
-                          blurRadius: 28,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Text(
-                      state.toastMessage!,
-                      textAlign: TextAlign.center,
-                      style: waveText(
-                        color: theme.toastText,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            _buildToast(state.toastMessage!, theme),
         ],
       ),
       // Floating central smart log button
@@ -232,13 +198,57 @@ class MainNavigationWrapper extends StatelessWidget {
                   child: _buildNavItem(
                     context,
                     screenName: 'sync',
-                    icon: Icons.favorite_rounded,
-                    label: 'Sync',
+                    icon: Icons.settings_rounded,
+                    label: 'Settings',
                     theme: theme,
                     state: state,
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildToast(String message, AppThemeColors theme) {
+    return Positioned(
+      bottom: 100,
+      left: 20,
+      right: 20,
+      child: Center(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0.0, end: 1.0),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          builder: (context, val, child) {
+            return Transform.translate(
+              offset: Offset(0, 10 * (1 - val)),
+              child: Opacity(opacity: val, child: child),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            decoration: BoxDecoration(
+              color: theme.toastBg,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.28),
+                  blurRadius: 28,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: waveText(
+                color: theme.toastText,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),

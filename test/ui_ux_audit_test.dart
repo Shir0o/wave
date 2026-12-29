@@ -660,9 +660,11 @@ void main() {
         expect(find.text('STREAK'), findsOneWidget);
 
         // 14 - Primary tab: sync / settings.
-        await tester.tap(_navTab('Sync'));
+        await tester.tap(_navTab('Settings'));
         await audit.step('14_sync');
         expect(state.currentScreen, 'sync');
+        final label = tester.getRect(_navTab('Settings'));
+        expect(label.width, lessThanOrEqualTo((variant.size.width - 64) / 4));
         expect(find.text('PERMISSIONS'), findsOneWidget);
 
         // 15 - Opt in to Health Connect, then run a manual sync.
@@ -736,7 +738,7 @@ void main() {
           ),
         );
         await audit.step('20_onboarding_connect_off');
-        expect(state.onbConnect, isFalse);
+        expect(state.healthConnectConnected, isFalse);
         await tester.tap(
           find.descendant(
             of: find.byType(OnboardingScreen),
