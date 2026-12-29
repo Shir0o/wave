@@ -43,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
   ) {
     final todayConsumed = state.totalConsumedToday;
     final fillPercentage = (todayConsumed / state.goalOz).clamp(0.0, 1.0);
+    final activityExtra = state.activityExtraLabel();
     final beginVal = _prevConsumed;
 
     final now = DateTime.now();
@@ -174,6 +175,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ],
                               ),
                             ),
+                            if (activityExtra != null)
+                              Text(
+                                activityExtra,
+                                textAlign: TextAlign.center,
+                                style: waveText(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: theme.onWave,
+                                ),
+                              ),
                           ],
                         );
                       },
@@ -980,6 +991,7 @@ class _MilestoneToday extends StatelessWidget {
     final nextLabel = complete
         ? 'Goal reached. Nice work.'
         : 'Next: finish $size oz, then tap once.';
+    final activityExtra = state.activityExtraLabel();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1044,6 +1056,11 @@ class _MilestoneToday extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (activityExtra != null)
+                  Text(
+                    activityExtra,
+                    style: waveText(fontSize: 14, color: theme.text2),
+                  ),
                 const SizedBox(height: 6),
                 Semantics(
                   image: true,
@@ -1167,6 +1184,11 @@ class _MilestoneToday extends StatelessWidget {
               'of $goal oz',
               style: waveText(fontSize: 15, color: theme.text2),
             ),
+            if (activityExtra != null)
+              Text(
+                activityExtra,
+                style: waveText(fontSize: 14, color: theme.text2),
+              ),
             const SizedBox(height: 8),
             Text(
               '$done of $total milestones',

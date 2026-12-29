@@ -12,7 +12,15 @@ milestone model, the screens and the visual tokens. Code lives in
   default 4 (e.g. 4 × 32 oz at a 128 oz goal).
 - **Sizes and rounding.** One step is `goal / N` rounded to a whole ounce.
   Thresholds are cumulative (`step × k`); the **last threshold is always exactly
-  the goal**, so finishing every checkpoint == reaching the goal.
+  the goal**, so finishing every checkpoint == reaching the goal. When the goal
+  doesn't divide evenly the last step makes up the difference (100 in three is
+  33, 33, 34), and Today always shows the size of the step you're on.
+- **Only the user changes the goal.** Synced steps and weight never move the
+  goal, the checkpoints or the streak. With *Activity & workouts* on, today's
+  steps show as extra water next to the goal ("+4 oz for 1,000 steps today",
+  4 oz per full 1,000 steps). With *Body weight* on, Setup suggests half the
+  weight in pounds as a goal, applied only when the user taps it and saves. A
+  day counts as complete at the user's goal, without the extra.
 - **Progress is derived from total intake**, not from a tap counter. A checkpoint
   is "done" when the day's hydration total reaches its threshold (tolerant of
   float error). Therefore **exact logs (Smart log) count** toward checkpoints.
@@ -55,7 +63,8 @@ Full-screen route (`'setup'`, no bottom nav), opened from the goal chip on
 Today. Daily goal field (32–200 oz) and four radio options with sizes computed
 from the goal: Quarters (recommended), Thirds, Halves, Every drink. **Save**
 applies the goal (only if edited), the count and the logging mode, then returns
-to Today.
+to Today. Extra water for steps and a goal suggested by weight show under the
+goal field when there are any.
 
 ### Today (`home_screen.dart`, tab label "Today")
 Milestone mode: date and "Today" header, goal chip (→ Setup), theme toggle;

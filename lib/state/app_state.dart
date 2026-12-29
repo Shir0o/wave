@@ -61,18 +61,19 @@ class AppState extends ChangeNotifier {
     },
     {
       'label': 'Activity & workouts',
-      'desc': 'Raise your goal on active days',
+      'desc': 'Adds 4 oz per 1,000 steps, shown next to your goal',
       'enabled': false,
     },
     {
       'label': 'Body weight',
-      'desc': 'Personalize your daily target',
+      'desc': 'Suggests a goal in goal setup, for you to accept',
       'enabled': false,
     },
   ];
 
   // Health Connect synced variables
   int _syncedSteps = 0;
+  DateTime? _stepsSyncedAt;
   double _syncedWeightLbs = 0.0;
 
   // AI log screen transient states
@@ -95,17 +96,34 @@ class AppState extends ChangeNotifier {
   String get currentScreen => _currentScreen;
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
 
-  double get goalOz {
-    double baseGoal = _goalOz;
-    if (_healthConnectConnected) {
-      if (_permissions[4]['enabled'] == true && _syncedWeightLbs > 0.0) {
-        baseGoal = _syncedWeightLbs * 0.5;
-      }
-      if (_permissions[3]['enabled'] == true) {
-        baseGoal += (_syncedSteps / 1000.0) * 4.0;
-      }
+  /// The goal the user set. Synced steps and weight never change it.
+  double get goalOz => _goalOz;
+
+  /// Extra water for today's steps, e.g. '+4 oz for 1,000 steps today', or
+  /// null when there is none. Shown next to the goal, never added to it.
+  String? activityExtraLabel({DateTime? now}) {
+    now ??= DateTime.now();
+    final synced = _stepsSyncedAt;
+    if (!_healthConnectConnected ||
+        _permissions[3]['enabled'] != true ||
+        synced == null ||
+        !DateUtils.isSameDay(synced, now)) {
+      return null;
     }
-    return baseGoal;
+    final thousands = _syncedSteps ~/ 1000;
+    if (thousands == 0) return null;
+    return '+${thousands * 4} oz for $thousands,000 steps today';
+  }
+
+  /// Goal suggested by the synced weight (half the pounds, in oz), or null.
+  /// Only used when the user accepts it in goal setup.
+  int? get weightGoalOz {
+    if (!_healthConnectConnected ||
+        _permissions[4]['enabled'] != true ||
+        _syncedWeightLbs <= 0.0) {
+      return null;
+    }
+    return (_syncedWeightLbs * 0.5).clamp(32.0, 200.0).round();
   }
 
   int get syncedSteps => _syncedSteps;
@@ -218,6 +236,12 @@ class AppState extends ChangeNotifier {
         _permissions = decoded
             .map((p) => Map<String, dynamic>.from(p))
             .toList();
+        // Descriptions are saved with the switches, so refresh old wording.
+        for (final current in _defaultPermissions()) {
+          for (final p in _permissions) {
+            if (p['label'] == current['label']) p['desc'] = current['desc'];
+          }
+        }
       }
       notifyListeners();
     } catch (_) {
@@ -363,6 +387,7 @@ class AppState extends ChangeNotifier {
     _lastSyncStr = 'never';
     _permissions = _defaultPermissions();
     _syncedSteps = 0;
+    _stepsSyncedAt = null;
     _syncedWeightLbs = 0.0;
     _aiText = '';
     _aiResult = null;
@@ -845,6 +870,7 @@ class AppState extends ChangeNotifier {
       // 2. Sync Steps / Activity
       if (_permissions[3]['enabled'] == true) {
         _syncedSteps = await Health().getTotalStepsInInterval(midnight, now);
+        _stepsSyncedAt = now;
       }
 
       // 3. Sync Body Weight
@@ -965,8 +991,16 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Rounded size of one milestone (goal / count), e.g. 32 oz at 128 / 4.
-  double get milestoneSizeOz => (goalOz / _milestoneCount).roundToDouble();
+  /// Size of the next milestone (the last one once all are hit), e.g. 32 oz at
+  /// 128 / 4. When the goal doesn't divide evenly, the last one makes up the
+  /// difference: 100 / 3 is 33, 33, 34.
+  double get milestoneSizeOz =>
+      _milestoneOz(milestonesComplete ? _milestoneCount - 1 : milestonesDone);
+
+  double _milestoneOz(int index) {
+    final thresholds = milestoneThresholdsOz;
+    return thresholds[index] - (index == 0 ? 0.0 : thresholds[index - 1]);
+  }
 
   /// Cumulative oz at which each milestone is reached; the last equals goalOz.
   List<double> get milestoneThresholdsOz =>
@@ -1024,8 +1058,7 @@ class AppState extends ChangeNotifier {
     now ??= DateTime.now();
     final index = _milestoneIndexAt(now);
     if (index >= _milestoneCount) return;
-    final thresholds = milestoneThresholdsOz;
-    final oz = thresholds[index] - (index == 0 ? 0.0 : thresholds[index - 1]);
+    final oz = _milestoneOz(index);
     addDrinkEntry(
       DrinkEntry(
         id: now.microsecondsSinceEpoch.toString(),

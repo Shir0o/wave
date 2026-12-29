@@ -178,6 +178,44 @@ void main() {
     return state;
   }
 
+  group('extra water for steps', () {
+    tearDown(mockPlatformChannels);
+
+    for (final size in [const Size(390, 844), const Size(320, 568)]) {
+      for (final mode in ['milestones', 'everyDrink']) {
+        testWidgets('shows apart from the goal ($mode, $size)', (tester) async {
+          mockHealthReadings(steps: 1050);
+          SharedPreferences.setMockInitialValues({
+            ...connectedPrefs(activity: true),
+            'loggingMode': mode,
+          });
+          await tester.binding.setSurfaceSize(size);
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          final state = AppState();
+          await tester.pumpWidget(
+            ChangeNotifierProvider<AppState>.value(
+              value: state,
+              child: const MaterialApp(home: HomeScreen()),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 200));
+          await state.syncNow(silent: true);
+          await tester.pump(const Duration(seconds: 1));
+
+          expect(find.text('+4 oz for 1,000 steps today'), findsOneWidget);
+          if (mode == 'milestones') {
+            expect(find.text('Goal 128 oz'), findsOneWidget);
+            expect(find.text('of 128 oz'), findsOneWidget);
+            expect(find.text('I finished 32 oz'), findsOneWidget);
+          } else {
+            expect(find.text('0 of 128 fl oz'), findsOneWidget);
+          }
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  });
+
   group('Milestone Today screen', () {
     testWidgets('shows empty state with real values', (tester) async {
       await pumpToday(tester);

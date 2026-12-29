@@ -71,6 +71,9 @@ class _SetupScreenState extends State<SetupScreen> {
         : AppThemeColors.light;
     final goal = _goal;
     final tipCount = _picked == 0 ? 4 : _picked;
+    final activityExtra = state.activityExtraLabel();
+    final weightGoal = state.weightGoalOz;
+    final suggested = weightGoal == goal?.round() ? null : weightGoal;
 
     return Scaffold(
       backgroundColor: theme.bg,
@@ -121,6 +124,17 @@ class _SetupScreenState extends State<SetupScreen> {
                       ),
                       const SizedBox(height: 16),
                       _goalCard(theme, goal),
+                      if (activityExtra != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          '$activityExtra, on top of this goal.',
+                          style: waveText(fontSize: 14, color: theme.text2),
+                        ),
+                      ],
+                      if (suggested != null) ...[
+                        const SizedBox(height: 8),
+                        _weightSuggestion(theme, suggested),
+                      ],
                       const SizedBox(height: 16),
                       Semantics(
                         container: true,
@@ -237,6 +251,31 @@ class _SetupScreenState extends State<SetupScreen> {
           Text('oz', style: waveText(fontSize: 16, color: theme.text2)),
         ],
       ),
+    );
+  }
+
+  /// Offers the goal from the synced weight; only a tap fills it in.
+  Widget _weightSuggestion(AppThemeColors theme, int oz) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            'Your weight suggests about $oz oz a day.',
+            style: waveText(fontSize: 14, color: theme.text2),
+          ),
+        ),
+        TextButton(
+          onPressed: () => setState(() => _goalController.text = '$oz'),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            foregroundColor: theme.accent2,
+          ),
+          child: Text(
+            'Use $oz oz',
+            style: waveText(fontSize: 15, fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
     );
   }
 

@@ -13,11 +13,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   mockPlatformChannels();
 
-  Future<AppState> pump(WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({
+  Future<AppState> pump(
+    WidgetTester tester, {
+    Map<String, Object> prefs = const {
       'hasCompletedOnboarding': true,
       'goalOz': 128.0,
-    });
+    },
+  }) async {
+    SharedPreferences.setMockInitialValues(prefs);
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final state = AppState();
@@ -76,6 +79,40 @@ void main() {
     expect(state.milestoneCount, 3);
     expect(state.loggingMode, ms.LoggingMode.milestones);
     expect(state.currentScreen, 'home');
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('shows my own goal, with steps and weight as suggestions', (
+    tester,
+  ) async {
+    mockHealthReadings(steps: 1050, weightKg: 72.6);
+    addTearDown(mockPlatformChannels);
+    final state = await pump(
+      tester,
+      prefs: connectedPrefs(activity: true, weight: true),
+    );
+    await state.syncNow(silent: true);
+    await tester.pump();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, '128');
+    expect(
+      find.text('+4 oz for 1,000 steps today, on top of this goal.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Your weight suggests about 80 oz a day.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Use 80 oz'));
+    await tester.pump();
+    expect(field.controller!.text, '80');
+    expect(find.text('Use 80 oz'), findsNothing);
+    expect(state.goalOz, 128); // nothing changes until Save
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(state.goalOz, 80);
     await tester.pump(const Duration(seconds: 2));
   });
 
