@@ -57,13 +57,13 @@ void main() {
         // Verify switch defaults off and toggles opt-in/out
         final switchFinder = find.byType(Switch);
         expect(switchFinder, findsOneWidget);
-        expect(state.onbConnect, false);
+        expect(state.healthConnectConnected, false);
         await tester.tap(switchFinder);
-        await tester.pump();
-        expect(state.onbConnect, true);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(state.healthConnectConnected, true);
         await tester.tap(switchFinder);
-        await tester.pump();
-        expect(state.onbConnect, false);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(state.healthConnectConnected, false);
 
         // Find 'Dive in' and tap it
         final diveInFinder = find.text('Dive in');

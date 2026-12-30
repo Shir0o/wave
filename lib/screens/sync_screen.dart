@@ -29,7 +29,7 @@ class SyncScreen extends StatelessWidget {
             children: [
               // Header
               Text(
-                'Sync',
+                'Settings',
                 style: waveText(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
@@ -194,7 +194,7 @@ class SyncScreen extends StatelessWidget {
                       Divider(color: theme.divider2, height: 1),
                   itemBuilder: (context, index) {
                     final perm = state.permissions[index];
-                    final bool enabled = perm['enabled'] == true;
+                    final bool enabled = state.isPermissionOn(index);
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 13.0),
                       child: Row(

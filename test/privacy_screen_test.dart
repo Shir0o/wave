@@ -35,10 +35,9 @@ void main() {
       expect(find.text('Your rights'), findsOneWidget);
       expect(find.text('Storage and retention'), findsOneWidget);
       expect(
-        find.textContaining('directly from Sync → Data & Privacy'),
+        find.textContaining('directly from Settings → Data & Privacy'),
         findsOneWidget,
       );
-      expect(find.textContaining('directly from Settings'), findsNothing);
       expect(
         find.textContaining(
           'already written to Health Connect or Apple Health',

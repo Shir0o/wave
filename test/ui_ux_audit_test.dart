@@ -68,6 +68,25 @@ void main() {
     }
   });
 
+  testWidgets('Bottom tab labels fit on a small screen with large text', (
+    WidgetTester tester,
+  ) async {
+    await _pumpSmallScreen(
+      tester,
+      home: const MainNavigationWrapper(),
+      seed: (AppState state) {},
+    );
+
+    for (final name in ['Today', 'Reminders', 'Trends', 'Settings']) {
+      final label = tester.getRect(_navTab(name));
+      final tab = tester.getRect(
+        find.ancestor(of: _navTab(name), matching: find.byType(InkWell)).first,
+      );
+      expect(label.left, greaterThanOrEqualTo(tab.left - 0.5), reason: name);
+      expect(label.right, lessThanOrEqualTo(tab.right + 0.5), reason: name);
+    }
+  });
+
   final variants = [
     (
       name: 'phone_light',
@@ -630,7 +649,7 @@ void main() {
         expect(find.text('STREAK'), findsOneWidget);
 
         // 14 - Primary tab: sync / settings.
-        await tester.tap(_navTab('Sync'));
+        await tester.tap(_navTab('Settings'));
         await audit.step('14_sync');
         expect(state.currentScreen, 'sync');
         expect(find.text('PERMISSIONS'), findsOneWidget);
@@ -706,7 +725,7 @@ void main() {
           ),
         );
         await audit.step('20_onboarding_connect_off');
-        expect(state.onbConnect, isFalse);
+        expect(state.healthConnectConnected, isFalse);
         await tester.tap(
           find.descendant(
             of: find.byType(OnboardingScreen),

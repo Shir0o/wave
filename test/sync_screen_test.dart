@@ -34,7 +34,7 @@ void main() {
         );
 
         // Verify page layout
-        expect(find.text('Sync'), findsOneWidget);
+        expect(find.text('Settings'), findsOneWidget);
         expect(find.text('Health Connect'), findsOneWidget);
         expect(
           find.textContaining('Each milestone saves as one water entry'),
@@ -56,19 +56,19 @@ void main() {
 
         // Tap the first switch (Health Connect connection) to opt in
         await tester.tap(switches.first);
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
         expect(state.healthConnectConnected, true);
         expect(find.text('Connected & syncing'), findsOneWidget);
 
         // Disconnect
         await tester.tap(switches.first);
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
         expect(state.healthConnectConnected, false);
         expect(find.text('Not connected'), findsOneWidget);
 
         // Re-enable connection
         await tester.tap(switches.first);
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
         expect(state.healthConnectConnected, true);
 
         // Tap "Sync now" button
@@ -81,10 +81,13 @@ void main() {
         expect(state.lastSyncStr, 'just now');
 
         // Tap on a permission switch (read hydration - the first permission in the list, index 0, so switch at index 1)
-        expect(state.permissions[0]['enabled'], false);
+        expect(tester.widget<Switch>(switches.at(1)).value, true);
         await tester.tap(switches.at(1));
-        await tester.pump();
-        expect(state.permissions[0]['enabled'], true);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.widget<Switch>(switches.at(1)).value, false);
+        await tester.tap(switches.at(1));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.widget<Switch>(switches.at(1)).value, true);
         // Let the permission-granted and sync toasts clear their timers.
         await tester.pump(const Duration(seconds: 2));
         await tester.pump(const Duration(seconds: 2));

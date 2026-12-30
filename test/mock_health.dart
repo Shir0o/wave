@@ -89,6 +89,59 @@ void mockPlatformChannels() {
       });
 }
 
+/// Stands in for Health Connect, or for Apple Health with [hidesReads], and
+/// remembers what the app asked for. Accesses read like 'WATER read'.
+class FakeHealth {
+  FakeHealth({this.picks = const {}, this.hidesReads = false}) {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('flutter_health'),
+          _answer,
+        );
+    addTearDown(mockPlatformChannels);
+  }
+
+  /// What the user allows when asked.
+  Set<String> picks;
+
+  /// Apple Health does not tell apps whether read access was granted.
+  final bool hidesReads;
+
+  bool failsToAsk = false;
+  final Set<String> granted = {};
+  final List<List<String>> requests = [];
+
+  Future<Object?> _answer(MethodCall call) async {
+    switch (call.method) {
+      case 'hasPermissions':
+        final asked = _accesses(call);
+        if (hidesReads && asked.any((a) => a.endsWith('read'))) return null;
+        return granted.containsAll(asked);
+      case 'requestAuthorization':
+        if (failsToAsk) throw PlatformException(code: 'ERROR');
+        final asked = _accesses(call);
+        requests.add(asked);
+        granted.addAll(picks.intersection(asked.toSet()));
+        return hidesReads || granted.any(asked.contains);
+      case 'getData':
+        return [];
+      case 'getTotalStepsInInterval':
+        return 0;
+      default:
+        return true;
+    }
+  }
+
+  List<String> _accesses(MethodCall call) {
+    final args = call.arguments as Map;
+    final types = args['types'] as List;
+    final access = args['permissions'] as List;
+    return [
+      for (var i = 0; i < types.length; i++)
+        '${types[i]} ${access[i] == 0 ? 'read' : 'write'}',
+    ];
+  }
+
 /// Prefs for a connected user with only the given permission switches on.
 /// The saved descriptions are the old ones, as on an updated phone.
 Map<String, Object> connectedPrefs({
