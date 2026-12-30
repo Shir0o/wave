@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.7.0](https://github.com/Shir0o/wave/compare/v1.6.6...v1.7.0) (2026-12-30)
+
+
+### Features
+
+* replace the smart log with a plain exact-amount box ([#103](https://github.com/Shir0o/wave/issues/103)) ([eb5f046](https://github.com/Shir0o/wave/commit/eb5f0469c89c0ab7580147b7435d8759e868c246))
+
+
+### Bug Fixes
+
+* ask for Health Connect access once, when it is turned on ([#106](https://github.com/Shir0o/wave/issues/106)) ([35632c5](https://github.com/Shir0o/wave/commit/35632c5768b8dbcd75d5dc394b41e08451f911ac))
+* keep checkpoints at the goal you set ([#102](https://github.com/Shir0o/wave/issues/102)) ([4b065dc](https://github.com/Shir0o/wave/commit/4b065dcc6a9a6ada27a3977c5cdc9306e8337993))
+
 ## [1.6.6](https://github.com/Shir0o/wave/compare/v1.6.5...v1.6.6) (2026-12-28)
 
 
