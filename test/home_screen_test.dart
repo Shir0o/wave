@@ -289,17 +289,76 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     });
 
-    testWidgets('goal chip opens setup; exact amount opens smart log', (
-      tester,
-    ) async {
+    testWidgets('goal chip opens setup', (tester) async {
       final state = await pumpToday(tester);
       await tester.tap(find.text('Goal 100 oz'));
       await tester.pump();
       expect(state.currentScreen, 'setup');
+    });
+
+    testWidgets('logs an exact amount toward the next checkpoint', (
+      tester,
+    ) async {
+      final state = await pumpToday(tester);
       await tester.ensureVisible(find.text('Log an exact amount'));
       await tester.tap(find.text('Log an exact amount'));
-      await tester.pump();
-      expect(state.currentScreen, 'log');
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), '10');
+      await tester.tap(find.text('Log'));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(state.entries.single.oz, 10.0);
+      expect(state.entries.single.hydration, 10.0);
+      expect(state.milestonesDone, 0);
+      expect(find.textContaining('Exact amount'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('exact amount rejects bad input and Cancel logs nothing', (
+      tester,
+    ) async {
+      final state = await pumpToday(tester);
+      await tester.ensureVisible(find.text('Log an exact amount'));
+      await tester.tap(find.text('Log an exact amount'));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      for (final bad in ['', '0', '201', 'NaN']) {
+        await tester.enterText(find.byType(TextFormField), bad);
+        await tester.tap(find.text('Log'));
+        await tester.pump();
+        expect(find.text('Enter 1 to 200 oz'), findsOneWidget);
+      }
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(state.entries, isEmpty);
+    });
+
+    testWidgets('drinks from the old smart log keep their labels', (
+      tester,
+    ) async {
+      final state = await pumpToday(tester);
+      state.addDrinkEntry(
+        DrinkEntry(
+          id: 'old-smart-log',
+          name: 'Sparkling water',
+          icon: 'bubble_chart',
+          oz: 17.0,
+          hydration: 17.0,
+          time: DateTime.now(),
+          source: 'AI log',
+          batch: 2,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('Sparkling water'), findsOneWidget);
+      expect(find.textContaining('AI log'), findsOneWidget);
+      expect(find.byIcon(Icons.bubble_chart_rounded), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('respects milestone count and renders in dark mode', (

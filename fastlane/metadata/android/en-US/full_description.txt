@@ -5,8 +5,8 @@ Stay hydrated effortlessly with Wave, the smart and intuitive water tracker desi
 🌊 Dynamic Fluid Wave Visuals
 Watch your hydration level rise in real time with beautiful, soothing wave animations reflecting your daily water intake.
 
-🤖 Smart Natural-Language Logging
-Log drinks quickly by typing naturally (e.g., "two glasses of water and an iced coffee"). Wave automatically parses drink types, volumes (ml, oz, cups), and applies hydration coefficients.
+💧 One-Tap Checkpoints
+Split your daily goal into a few big checkpoints and tap once as you finish each one. For anything in between, log an exact amount in ounces.
 
 🔔 Reminder Schedule
 Set active hours and reminder times in the app to save your hydration routine (system notifications are not sent in this version).
