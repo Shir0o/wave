@@ -125,6 +125,8 @@ class FakeHealth {
         return hidesReads || granted.any(asked.contains);
       case 'getData':
         return [];
+      case 'getDataPage':
+        return null;
       case 'getTotalStepsInInterval':
         return 0;
       default:
@@ -141,6 +143,7 @@ class FakeHealth {
         '${types[i]} ${access[i] == 0 ? 'read' : 'write'}',
     ];
   }
+}
 
 /// Prefs for a connected user with only the given permission switches on.
 /// The saved descriptions are the old ones, as on an updated phone.
