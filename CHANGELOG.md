@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/Shir0o/wave/compare/v1.7.0...v1.7.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ui:** frame export JSON preview with scrollbar ([#107](https://github.com/Shir0o/wave/issues/107)) ([d4b0a4d](https://github.com/Shir0o/wave/commit/d4b0a4dd927bbd551a40153b6a05b1d224a7c301))
+
 ## [1.7.0](https://github.com/Shir0o/wave/compare/v1.6.6...v1.7.0) (2026-12-30)
 
 
