@@ -113,21 +113,25 @@ void main() {
       expect(state.currentScreen, 'sync');
       expect(find.text('Health Connect'), findsWidgets);
 
-      // 7. Click central FAB to open Smart Log screen
-      final fabFinder = find.byIcon(Icons.auto_awesome_rounded);
-      expect(fabFinder, findsOneWidget);
-      await tester.tap(fabFinder);
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(state.currentScreen, 'log');
-      expect(find.text('Log an exact amount'), findsOneWidget);
-      expect(find.text('Reminders'), findsOneWidget);
+      // 7. Four even tabs share the bar, with no button between them
+      expect(find.byType(FloatingActionButton), findsNothing);
+      final tabs = find.descendant(
+        of: find.byType(BottomAppBar),
+        matching: find.byType(InkWell),
+      );
+      expect(tabs, findsNWidgets(4));
+      for (var i = 1; i < 4; i++) {
+        expect(
+          tester.getRect(tabs.at(i)).left,
+          moreOrLessEquals(tester.getRect(tabs.at(i - 1)).right),
+        );
+      }
 
       // 8. Go back to Home
-      final backBtnFinder = find.byIcon(Icons.arrow_back_rounded);
-      expect(backBtnFinder, findsOneWidget);
-      await tester.tap(backBtnFinder);
+      await tester.tap(find.text('Today'));
       await tester.pump(const Duration(milliseconds: 200));
       expect(state.currentScreen, 'home');
+      expect(find.text('Smart log'), findsNothing);
 
       // 9. Remove a drink item by dismissing it
       final initialLength = state.entries.length;

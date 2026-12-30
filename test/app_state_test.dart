@@ -39,8 +39,6 @@ void main() {
         expect(state.healthConnectConnected, false);
         expect(state.lastSyncStr, 'never');
         expect(state.permissions.length, 5);
-        expect(state.aiText, '');
-        expect(state.aiResult, isNull);
         expect(state.onbGoal, 100.0);
         expect(state.toastMessage, isNull);
         expect(state.exportData()['entries'], isEmpty);
@@ -179,47 +177,16 @@ void main() {
       expect(state.entries.any((e) => e.id == 'temp-id'), false);
     });
 
-    test('setAiText parses input and updates state', () {
+    test('logExactAmount adds that much water and counts it in full', () {
       final state = AppState();
-      state.setAiText('16 oz cold brew');
-      expect(state.aiText, '16 oz cold brew');
-      expect(state.aiResult, isNotNull);
-      expect(state.aiResult!.items[0].name, 'Coffee');
+      state.logExactAmount(12.5);
 
-      state.setAiText('');
-      expect(state.aiText, '');
-      expect(state.aiResult, isNull);
-    });
-
-    test('clearAi resets AI states', () {
-      final state = AppState();
-      state.setAiText('16 oz cold brew');
-      state.clearAi();
-      expect(state.aiText, '');
-      expect(state.aiResult, isNull);
-    });
-
-    test('confirmAiLog logs items, clears state, and navigates home', () {
-      final state = AppState();
-      state.setAiText('16 oz coffee');
-      final initialEntriesCount = state.entries.length;
-
-      state.confirmAiLog();
-      expect(state.entries.length, initialEntriesCount + 1);
-      expect(state.entries.last.name, 'Coffee');
-      expect(state.entries.last.oz, 16.0);
-      expect(state.aiText, '');
-      expect(state.aiResult, isNull);
-      expect(state.currentScreen, 'home');
-    });
-
-    test('confirmAiLog does nothing if aiResult is null or empty', () {
-      final state = AppState();
-      state.clearAi();
-      final initialEntriesCount = state.entries.length;
-
-      state.confirmAiLog();
-      expect(state.entries.length, initialEntriesCount);
+      final entry = state.entries.single;
+      expect(entry.name, 'Water');
+      expect(entry.oz, 12.5);
+      expect(entry.hydration, 12.5);
+      expect(entry.source, 'Exact amount');
+      expect(state.totalConsumedToday, 12.5);
     });
 
     test('toggleAdaptiveReminders flips active setting', () {
@@ -723,55 +690,6 @@ void main() {
         await const FlutterSecureStorage().read(key: LocalEncryption.keyName),
         isNull,
       );
-    });
-
-    test('batch tracking, lastBatchEntries, repeatLast, and repeatOne', () async {
-      final state = AppState();
-      await Future.delayed(const Duration(milliseconds: 50));
-      state.entries.clear();
-
-      expect(state.lastBatchEntries(), isEmpty);
-
-      final entry1 = DrinkEntry(
-        id: 'b1_1',
-        name: 'Coffee',
-        icon: 'local_cafe',
-        oz: 12.0,
-        hydration: 10.0,
-        time: DateTime.now(),
-        source: 'AI log',
-        batch: 2,
-      );
-      final entry2 = DrinkEntry(
-        id: 'b1_2',
-        name: 'Water',
-        icon: 'water_drop',
-        oz: 8.0,
-        hydration: 8.0,
-        time: DateTime.now(),
-        source: 'AI log',
-        batch: 2,
-      );
-
-      state.addDrinkEntry(entry1);
-      state.addDrinkEntry(entry2);
-
-      expect(state.lastBatchEntries().length, 2);
-      expect(state.lastBatchEntries().first.name, 'Coffee');
-      expect(state.lastBatchEntries().last.name, 'Water');
-
-      // Test repeatOne
-      state.repeatOne(entry1);
-      expect(state.entries.length, 3);
-      expect(state.entries.last.name, 'Coffee');
-      expect(state.entries.last.source, 'Repeat');
-
-      // Test repeatLast
-      final prevCount = state.entries.length;
-      state.repeatLast();
-      // Should add the batch (which was 3, since repeatOne created a new batch 3)
-      expect(state.entries.length, prevCount + 1);
-      expect(state.currentScreen, 'home');
     });
 
     test(

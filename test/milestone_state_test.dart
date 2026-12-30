@@ -107,6 +107,18 @@ void main() {
       expect(s.milestoneThresholdsOz, [43, 86, 128]);
     });
 
+    test('an uneven goal still adds up to the goal', () async {
+      final s = await _state({'goalOz': 100.0, 'milestoneCount': 3});
+      for (final size in [33, 33, 34]) {
+        expect(s.milestoneSizeOz, size);
+        s.logMilestone();
+      }
+      expect(s.entries.map((e) => e.oz), [33, 33, 34]);
+      expect(s.totalConsumedToday, 100);
+      expect(s.milestonesComplete, isTrue);
+      expect(s.milestoneSizeOz, 34);
+    });
+
     test('exact logs count toward milestones', () async {
       final s = await _state({'goalOz': 128.0});
       final now = DateTime.now();
@@ -285,6 +297,77 @@ void main() {
       await Future.delayed(const Duration(milliseconds: 50));
       expect(writes.length, 1);
       expect(jsonEncode(writes.single.arguments), contains('WATER'));
+    });
+  });
+
+  group('synced steps and weight leave the goal alone', () {
+    tearDown(mockPlatformChannels);
+
+    test('steps arriving mid-day keep four 32 oz checkpoints', () async {
+      mockHealthReadings(steps: 1050);
+      final s = await _state(connectedPrefs(activity: true));
+      await s.syncNow(silent: true);
+      expect(s.activityExtraLabel(), '+4 oz for 1,000 steps today');
+      expect(s.goalOz, 128);
+
+      s.logMilestone();
+      expect(s.entries.single.oz, 32);
+      expect(s.milestonesDone, 1);
+
+      mockHealthReadings(steps: 9400);
+      await s.syncNow(silent: true);
+      expect(s.activityExtraLabel(), '+36 oz for 9,000 steps today');
+      expect(s.goalOz, 128);
+      expect(s.milestoneSizeOz, 32);
+      expect(s.milestoneThresholdsOz, [32, 64, 96, 128]);
+      expect(s.milestonesDone, 1);
+
+      for (var i = 0; i < 3; i++) {
+        s.logMilestone();
+      }
+      expect(s.entries.map((e) => e.oz), [32, 32, 32, 32]);
+      expect(s.totalConsumedToday, 128);
+      expect(s.milestonesComplete, isTrue);
+      expect(s.currentStreak, 1);
+      expect(s.weeklyMilestonesHit().last, 4);
+    });
+
+    test('the extra shows only for today, when on and connected', () async {
+      mockHealthReadings(steps: 5200);
+      final s = await _state(connectedPrefs(activity: true));
+      await s.syncNow(silent: true);
+      expect(s.activityExtraLabel(), '+20 oz for 5,000 steps today');
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      expect(s.activityExtraLabel(now: tomorrow), isNull);
+
+      mockHealthReadings(steps: 999);
+      await s.syncNow(silent: true);
+      expect(s.activityExtraLabel(), isNull);
+
+      mockHealthReadings(steps: 5200);
+      await s.syncNow(silent: true);
+      s.togglePermission(3);
+      expect(s.activityExtraLabel(), isNull);
+    });
+
+    test('weight suggests a goal and never replaces it', () async {
+      mockHealthReadings(weightKg: 72.6); // about 160 lb
+      final s = await _state(connectedPrefs(weight: true));
+      await s.syncNow(silent: true);
+      expect(s.weightGoalOz, 80);
+      expect(s.goalOz, 128);
+      expect(s.milestoneSizeOz, 32);
+
+      s.togglePermission(4);
+      expect(s.weightGoalOz, isNull);
+    });
+
+    test('saved switches keep their state but get the new wording', () async {
+      final s = await _state(connectedPrefs(activity: true));
+      expect(s.permissions[3]['enabled'], isTrue);
+      expect(s.permissions[3]['desc'], contains('4 oz per 1,000 steps'));
+      expect(s.permissions[4]['enabled'], isFalse);
+      expect(s.permissions[4]['desc'], contains('for you to accept'));
     });
   });
 

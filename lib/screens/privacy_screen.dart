@@ -24,8 +24,7 @@ const List<PolicySection> privacyPolicySections = [
   PolicySection(
     'How we use data',
     'Your data is used on-device to show hydration progress, history, trends, '
-        'and streaks, to store your reminder schedule, to run the offline '
-        'Smart log parser, and to sync with '
+        'and streaks, to store your reminder schedule, and to sync with '
         'Health Connect or Apple Health when you grant permission. Wave does '
         'not sell or share personal information and includes no advertising '
         'or analytics SDKs.',

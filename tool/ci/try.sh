@@ -19,8 +19,10 @@ echo "== after revoke"; perms
 adb shell am start -n com.twang.wave/.MainActivity; sleep 15
 step ask '- tapOn:\n    text: "Sync to Health Connect"\n    index: 1'
 step getstarted '- tapOn:\n    text: "Get started"\n    optional: true'
-step all '- tapOn:\n    text: "Allow all"\n    optional: true'
-step allow '- tapOn:\n    text: "Allow"\n    optional: true'
+step scroll '- scrollUntilVisible:\n    element:\n      id: ".*:id/settingslib_main_switch_bar"\n    direction: DOWN\n    optional: true'
+step all '- tapOn:\n    id: ".*:id/settingslib_main_switch_bar"\n    optional: true'
+step allow '- tapOn:\n    id: ".*:id/allow"\n    optional: true'
+perms
 step dive '- tapOn:\n    text: "Dive in"\n    optional: true'
-step settings '- tapOn:\n    text: "Settings.*"\n    optional: true'
+step settings '- tapOn:\n    text: "Settings"\n    optional: true'
 true

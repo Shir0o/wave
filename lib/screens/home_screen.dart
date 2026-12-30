@@ -43,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
   ) {
     final todayConsumed = state.totalConsumedToday;
     final fillPercentage = (todayConsumed / state.goalOz).clamp(0.0, 1.0);
+    final activityExtra = state.activityExtraLabel();
     final beginVal = _prevConsumed;
 
     final now = DateTime.now();
@@ -174,6 +175,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ],
                               ),
                             ),
+                            if (activityExtra != null)
+                              Text(
+                                activityExtra,
+                                textAlign: TextAlign.center,
+                                style: waveText(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: theme.onWave,
+                                ),
+                              ),
                           ],
                         );
                       },
@@ -316,71 +327,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-                  // Smart Log Banner
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [theme.brandGradStart, theme.brandGradEnd],
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF1F8FD0).withOpacity(0.35),
-                          blurRadius: 26,
-                          offset: const Offset(0, 12),
-                        ),
-                      ],
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () => state.navigateTo('log'),
-                        borderRadius: BorderRadius.circular(24),
-                        child: Padding(
-                          padding: const EdgeInsets.all(18.0),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 26,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Smart log',
-                                      style: waveText(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    Text(
-                                      '"a large latte and two waters"',
-                                      style: waveText(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w400,
-                                        color: Colors.white.withOpacity(0.95),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Icon(
-                                Icons.arrow_forward_rounded,
-                                size: 24,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 22),
                   // Today's list header
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -806,7 +752,7 @@ class _MilestoneToday extends StatelessWidget {
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: () => state.navigateTo('log'),
+                    onPressed: () => _logExactAmount(context),
                     style: TextButton.styleFrom(
                       minimumSize: const Size(48, 48),
                       foregroundColor: theme.accent2,
@@ -848,6 +794,69 @@ class _MilestoneToday extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _logExactAmount(BuildContext context) async {
+    final formKey = GlobalKey<FormState>();
+    var text = '';
+    final oz = await showDialog<double>(
+      context: context,
+      builder: (dialogContext) {
+        void submit() {
+          if (formKey.currentState!.validate()) {
+            Navigator.of(dialogContext).pop(double.parse(text.trim()));
+          }
+        }
+
+        return AlertDialog(
+          scrollable: true,
+          backgroundColor: theme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: Text(
+            'Log an exact amount',
+            style: waveText(fontWeight: FontWeight.w600, color: theme.text),
+          ),
+          content: Form(
+            key: formKey,
+            child: TextFormField(
+              autofocus: true,
+              style: waveText(color: theme.text),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(labelText: 'Amount (oz)'),
+              onChanged: (value) => text = value,
+              onFieldSubmitted: (_) => submit(),
+              validator: (value) {
+                final parsed = double.tryParse(value?.trim() ?? '');
+                return (parsed != null && parsed >= 1 && parsed <= 200)
+                    ? null
+                    : 'Enter 1 to 200 oz';
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text('Cancel', style: waveText(color: theme.text3)),
+            ),
+            ElevatedButton(
+              onPressed: submit,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.accentDeep,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: Text('Log', style: waveText(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+    if (oz != null) state.logExactAmount(oz);
   }
 
   static bool _isToday(DateTime t) {
@@ -980,6 +989,7 @@ class _MilestoneToday extends StatelessWidget {
     final nextLabel = complete
         ? 'Goal reached. Nice work.'
         : 'Next: finish $size oz, then tap once.';
+    final activityExtra = state.activityExtraLabel();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1044,6 +1054,11 @@ class _MilestoneToday extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (activityExtra != null)
+                  Text(
+                    activityExtra,
+                    style: waveText(fontSize: 14, color: theme.text2),
+                  ),
                 const SizedBox(height: 6),
                 Semantics(
                   image: true,
@@ -1167,6 +1182,11 @@ class _MilestoneToday extends StatelessWidget {
               'of $goal oz',
               style: waveText(fontSize: 15, color: theme.text2),
             ),
+            if (activityExtra != null)
+              Text(
+                activityExtra,
+                style: waveText(fontSize: 14, color: theme.text2),
+              ),
             const SizedBox(height: 8),
             Text(
               '$done of $total milestones',

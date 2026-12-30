@@ -6,7 +6,6 @@ import 'package:wave/screens/home_screen.dart';
 import 'package:wave/screens/onboarding_screen.dart';
 import 'package:wave/screens/privacy_screen.dart';
 import 'package:wave/screens/reminders_screen.dart';
-import 'package:wave/screens/smart_log_screen.dart';
 import 'package:wave/state/app_state.dart';
 
 import 'mock_health.dart';
@@ -35,11 +34,6 @@ void main() {
   group('Screen reader labels on main screens', () {
     testWidgets('HomeScreen tappable elements have labels', (tester) async {
       await pumpScreen(tester, const HomeScreen());
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    });
-
-    testWidgets('SmartLogScreen tappable elements have labels', (tester) async {
-      await pumpScreen(tester, const SmartLogScreen());
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     });
 

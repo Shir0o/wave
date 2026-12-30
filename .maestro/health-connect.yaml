@@ -1,0 +1,61 @@
+# Turn on Health Connect in setup. Its own screen opens once per tap: declining
+# leaves the switch off, allowing connects, and "Dive in" does not ask again.
+appId: com.twang.wave
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "Ride your hydration wave."
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Dive in"
+    direction: DOWN
+
+# Decline. The label comes first, the switch second.
+- tapOn:
+    text: "Sync to Health Connect"
+    index: 1
+# Health Connect introduces itself the first time any app asks.
+- tapOn:
+    text: "Get started"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/dont_allow"
+    timeout: 20000
+- tapOn:
+    id: ".*:id/dont_allow"
+- extendedWaitUntil:
+    visible: "Dive in"
+    timeout: 20000
+
+# Allow everything.
+- tapOn:
+    text: "Sync to Health Connect"
+    index: 1
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/dont_allow"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: ".*:id/settingslib_main_switch_bar"
+    direction: DOWN
+- tapOn:
+    id: ".*:id/settingslib_main_switch_bar"
+- tapOn:
+    id: ".*:id/allow"
+- extendedWaitUntil:
+    visible: "Dive in"
+    timeout: 20000
+
+- tapOn: "Dive in"
+- extendedWaitUntil:
+    visible: "I finished \\d+ oz"
+    timeout: 20000
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Connected & syncing"
+    timeout: 20000
