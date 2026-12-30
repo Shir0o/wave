@@ -115,7 +115,8 @@ void main() {
         state.toggleTheme();
       }
 
-      // Populate realistic entries
+      // Populate realistic entries, timed now so they stay on today's date when
+      // the test runs just after midnight
       final now = DateTime.now();
       state.addDrinkEntry(
         DrinkEntry(
@@ -124,7 +125,7 @@ void main() {
           icon: 'water_drop',
           oz: 16.0,
           hydration: 16.0,
-          time: now.subtract(const Duration(hours: 2)),
+          time: now,
           source: 'Quick add',
         ),
       );
@@ -135,7 +136,7 @@ void main() {
           icon: 'local_cafe',
           oz: 12.0,
           hydration: 10.0,
-          time: now.subtract(const Duration(minutes: 30)),
+          time: now,
           source: 'Quick add',
         ),
       );
