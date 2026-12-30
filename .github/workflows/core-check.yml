@@ -34,14 +34,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: TMP format, analyze, test
-        run: |
-          mkdir -p core-check
-          dart format lib test; git diff > core-check/format.diff; cat core-check/format.diff
-          flutter analyze --no-fatal-infos 2>&1 | grep -v " info " | tee core-check/analyze.txt | tail -20 || true
-          (flutter test --coverage 2>&1 | tee core-check/test.txt | tail -5) || true
-          dart tool/check_coverage.dart 90 || true
-
       # Nothing here signs in, so the check needs no real configuration.
       - name: Provide empty app configuration
         run: touch .env
