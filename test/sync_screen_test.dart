@@ -234,6 +234,92 @@ void main() {
       expect(clipboard, 'something else the user copied');
     });
 
+    testWidgets('Export dialog frames JSON preview in a scrollable well', (
+      WidgetTester tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final state = AppState();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: const MaterialApp(home: SyncScreen()),
+        ),
+      );
+
+      final exportFinder = find.text('Export my data');
+      await tester.ensureVisible(exportFinder);
+      await tester.pump();
+      await tester.tap(exportFinder);
+      await tester.pumpAndSettle();
+
+      final previewFinder = find.byKey(const ValueKey('export-json-preview'));
+      expect(previewFinder, findsOneWidget);
+      expect(
+        find.descendant(
+          of: previewFinder,
+          matching: find.textContaining('"app": "Wave"'),
+        ),
+        findsOneWidget,
+      );
+
+      final scrollbarFinder = find.descendant(
+        of: previewFinder,
+        matching: find.byType(Scrollbar),
+      );
+      expect(scrollbarFinder, findsOneWidget);
+      expect(tester.widget<Scrollbar>(scrollbarFinder).thumbVisibility, isTrue);
+    });
+
+    for (final isDark in [false, true]) {
+      testWidgets('Export dialog fits compact 320x568 at 1.6x '
+          '(${isDark ? 'dark' : 'light'})', (WidgetTester tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 568));
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+
+        addTearDown(() async {
+          await tester.binding.setSurfaceSize(null);
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+        });
+
+        final state = AppState();
+        if (isDark) {
+          state.toggleTheme();
+        }
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<AppState>.value(
+            value: state,
+            child: const MaterialApp(home: SyncScreen()),
+          ),
+        );
+
+        final exportFinder = find.text('Export my data');
+        await tester.ensureVisible(exportFinder);
+        await tester.pump();
+        await tester.tap(exportFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('export-json-preview')),
+          findsOneWidget,
+        );
+        Object? exception;
+        while ((exception = tester.takeException()) != null) {
+          fail(
+            'Layout/rendering exception at 320x568 @ 1.6x '
+            '(${isDark ? 'dark' : 'light'}): $exception',
+          );
+        }
+      });
+    }
+
     testWidgets('Delete all data requires confirmation and clears logs', (
       WidgetTester tester,
     ) async {

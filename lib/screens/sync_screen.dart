@@ -365,65 +365,102 @@ class SyncScreen extends StatelessWidget {
     AppThemeColors theme,
   ) async {
     final json = state.exportDataJson();
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          scrollable: true,
-          backgroundColor: theme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          title: Text(
-            'Export my data',
-            style: waveText(fontWeight: FontWeight.w600, color: theme.text),
-          ),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Export is plaintext JSON and is not encrypted. The clipboard copy is cleared automatically after 60 seconds.',
-                  style: waveText(fontSize: 12, color: theme.text3),
-                ),
-                const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 220),
-                  child: SingleChildScrollView(
-                    child: Text(
-                      json,
-                      style: waveText(fontSize: 12, color: theme.text2),
+    final scrollController = ScrollController();
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          final previewMaxHeight =
+              (MediaQuery.sizeOf(dialogContext).height * 0.26).clamp(
+                120.0,
+                200.0,
+              );
+          return AlertDialog(
+            scrollable: true,
+            backgroundColor: theme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            title: Text(
+              'Export my data',
+              style: waveText(fontWeight: FontWeight.w600, color: theme.text),
+            ),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Export is plaintext JSON and is not encrypted. The clipboard copy is cleared automatically after 60 seconds.',
+                    style: waveText(fontSize: 12, color: theme.text3),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    key: const ValueKey('export-json-preview'),
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: theme.surfaceSoft,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: theme.divider),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: previewMaxHeight,
+                        ),
+                        child: Scrollbar(
+                          controller: scrollController,
+                          thumbVisibility: true,
+                          child: SingleChildScrollView(
+                            controller: scrollController,
+                            padding: const EdgeInsets.all(12),
+                            child: Text(
+                              json,
+                              style: waveText(
+                                fontSize: 12,
+                                color: theme.text2,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text('Close', style: waveText(color: theme.text3)),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                await state.copyExportToClipboard(json);
-                if (!dialogContext.mounted) return;
-                Navigator.of(dialogContext).pop();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.accentDeep,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                ],
               ),
-              child: Text('Copy', style: waveText(color: Colors.white)),
             ),
-          ],
-        );
-      },
-    );
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                child: Text('Close', style: waveText(color: theme.text3)),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  await state.copyExportToClipboard(json);
+                  if (!dialogContext.mounted) return;
+                  Navigator.of(dialogContext).pop();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: theme.accentDeep,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(48, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: Text('Copy', style: waveText(color: Colors.white)),
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      scrollController.dispose();
+    }
   }
 
   Future<void> _confirmDeleteAll(
