@@ -51,9 +51,8 @@ const List<PolicySection> privacyPolicySections = [
   ),
   PolicySection(
     'Third-party integrations',
-    'The Fitbit card is a placeholder '
-        'labeled Not available; Wave does not send data to that service. '
-        'Health Connect and Apple Health are used only when you opt in.',
+    'Wave does not send data to third-party integrations. Health Connect '
+        'and Apple Health are used only when you opt in.',
   ),
   PolicySection(
     'Contact',

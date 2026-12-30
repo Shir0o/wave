@@ -675,25 +675,6 @@ void main() {
         expect(state.lastSyncStr, 'just now');
         await _pumpFrames(tester, const Duration(milliseconds: 2100));
 
-        // 16 - Other-app placeholder dialog (no fake connect state).
-        final otherAppFinder = find.text('Fitbit');
-        await tester.ensureVisible(otherAppFinder);
-        await tester.pump();
-        await tester.tap(otherAppFinder);
-        await audit.step('16_fitbit_dialog');
-        expect(find.byType(AlertDialog), findsOneWidget);
-        expect(find.textContaining('Not available yet'), findsNWidgets(2));
-
-        // 17 - Close placeholder dialog and confirm status stays unavailable.
-        await tester.tap(
-          find.descendant(
-            of: find.byType(AlertDialog),
-            matching: find.text('Close'),
-          ),
-        );
-        await audit.step('17_fitbit_closed');
-        expect(state.otherApps.first['status'], 'Not available');
-
         // 18 - Replay setup opens onboarding.
         final replayFinder = find.descendant(
           of: find.byType(SyncScreen),

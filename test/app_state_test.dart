@@ -503,17 +503,6 @@ void main() {
       expect(state.hydrationInsight, isNotEmpty);
     });
 
-    test('otherApps are labeled as unavailable placeholders', () async {
-      final state = AppState();
-      await Future.delayed(const Duration(milliseconds: 50));
-
-      expect(state.otherApps.map((a) => a['name']), ['Fitbit']);
-      for (final app in state.otherApps) {
-        expect(app['status'], 'Not available');
-        expect(app.containsKey('connected'), isFalse);
-      }
-    });
-
     test('entries are encrypted at rest and survive a reload', () async {
       final state = AppState();
       await Future.delayed(const Duration(milliseconds: 50));
