@@ -39,6 +39,11 @@ milestone model, the screens and the visual tokens. Code lives in
   Today (quick-add sizes). Checkpoint UI is hidden on Today.
 - **Health Connect.** When connected, **each checkpoint saves as one water
   entry**; exact logs save as they are.
+- **Health Connect access.** Turning on the switch (setup or Settings) opens one
+  request that covers every permission; the user picks there. Declining turns the
+  switch back off, and access already granted is never asked for again.
+  "Connected" always means at least one permission is granted and on. iOS does
+  not say whether read access was granted, so read permissions stay on there.
 - **Notifications are not sent in this version.** UI must never imply otherwise.
 - **Trends data.** `weeklyMilestonesHit` (per day, oldest first, today last) and
   `usualMilestoneMinutes` (average hit time per checkpoint over 7 days) use the
@@ -54,8 +59,8 @@ milestone model, the screens and the visual tokens. Code lives in
 every sip." Daily goal stepper (± 4 oz, with a cups estimate and the guidance
 "Most adults land between 75 and 125 oz. Go higher if you're active or it's
 hot."), a 2× / 3× / 4× checkpoint selector showing `N × size oz`, the optional
-Health Connect switch, the Privacy Policy link and **Dive in**. Scrolls on short
-screens. Sync → Replay setup shows it again.
+Health Connect switch (asks when turned on), the Privacy Policy link and
+**Dive in**. Scrolls on short screens. Settings → Replay setup shows it again.
 
 ### Setup (`setup_screen.dart`)
 Full-screen route (`'setup'`, no bottom nav), opened from the goal chip on
@@ -98,7 +103,7 @@ solid accent, partial = lighter, missed = soft), oz total at right.
 tag when never hit. An insight line names the checkpoint that slips most, falling
 back to the daily hydration insight.
 
-### Sync (`sync_screen.dart`)
+### Settings (`sync_screen.dart`)
 Health Connect card (switch, status, "Each milestone saves as one water entry.
 Exact logs save as they are.", last sync + Sync now). **PERMISSIONS** (Read /
 Write hydration and the other stored toggles). **OTHER APPS**: Fitbit — "Not
