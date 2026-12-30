@@ -22,9 +22,11 @@ appId: com.twang.wave
     text: "Get started"
     optional: true
 - extendedWaitUntil:
-    visible: "Allow wave to access Health Connect\\?"
+    visible:
+      id: ".*:id/dont_allow"
     timeout: 20000
-- tapOn: "Don.t allow"
+- tapOn:
+    id: ".*:id/dont_allow"
 - extendedWaitUntil:
     visible: "Dive in"
     timeout: 20000
@@ -34,11 +36,17 @@ appId: com.twang.wave
     text: "Sync to Health Connect"
     index: 1
 - extendedWaitUntil:
-    visible: "Allow wave to access Health Connect\\?"
+    visible:
+      id: ".*:id/dont_allow"
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: ".*:id/settingslib_main_switch_bar"
+    direction: DOWN
 - tapOn:
-    id: ".*settingslib_main_switch_bar"
-- tapOn: "Allow"
+    id: ".*:id/settingslib_main_switch_bar"
+- tapOn:
+    id: ".*:id/allow"
 - extendedWaitUntil:
     visible: "Dive in"
     timeout: 20000
