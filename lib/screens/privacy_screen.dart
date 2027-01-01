@@ -37,17 +37,26 @@ const List<PolicySection> privacyPolicySections = [
         'uninstall the app. Deleting Wave data does not remove records '
         'already written to Health Connect or Apple Health; those are managed '
         'by their platforms. Data exports are plaintext JSON and are not encrypted; '
-        'clipboard copies are cleared automatically after 60 seconds.',
+        'clipboard copies are cleared after 60 seconds while Wave is open, or '
+        'when you next return to Wave if 60 seconds have passed. If the OS '
+        'closes Wave or blocks background clipboard access, clear the clipboard '
+        'manually if needed.',
   ),
   PolicySection(
     'Your rights',
     'California residents may request to know, access, correct, or delete '
-        'their personal information under the CCPA/CPRA and CalOPPA. You can '
-        'export or delete all locally stored data directly from '
-        'Settings → Data & Privacy, and correct any logged drink in place by '
-        'tapping it on Home. We do not sell or share personal information '
-        'and do not discriminate against users who exercise these rights. '
-        'For other requests, use the contact details below.',
+        'their personal information under the CCPA/CPRA and CalOPPA, and may '
+        'limit the use and disclosure of sensitive personal information. '
+        'Hydration, weight, and steps data are used only to provide the app '
+        'features on your device and are never sold, shared, or used for '
+        'advertising or profiling. You can export or delete all locally stored '
+        'data directly from Settings → Data & Privacy, and correct any logged '
+        'drink in place by tapping it on Home. Wave does not sell or share '
+        'personal information and does not discriminate against users who '
+        'exercise these rights. Wave has no ads, analytics, or third-party '
+        'tracking scripts and performs no cross-site tracking regardless of Do '
+        'Not Track or Global Privacy Control (Sec-GPC: 1) signals. For other '
+        'requests, use the contact details below.',
   ),
   PolicySection(
     'Third-party integrations',

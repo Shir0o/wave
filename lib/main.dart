@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wave/screens/home_screen.dart';
@@ -35,8 +37,36 @@ class WaveApp extends StatelessWidget {
   }
 }
 
-class MainNavigationWrapper extends StatelessWidget {
+class MainNavigationWrapper extends StatefulWidget {
   const MainNavigationWrapper({super.key});
+
+  @override
+  State<MainNavigationWrapper> createState() => _MainNavigationWrapperState();
+}
+
+class _MainNavigationWrapperState extends State<MainNavigationWrapper>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(
+        Provider.of<AppState>(context, listen: false)
+            .checkPendingExportClipboard(),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

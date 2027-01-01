@@ -43,8 +43,10 @@ Hydration logs are stored on your device and encrypted at rest. The
 encryption key is held in the platform secure keystore (iOS Keychain or
 Android Keystore-backed storage). Android Auto Backup is disabled. Data
 exports are plaintext JSON and are not encrypted. When you copy an export to
-the clipboard, Wave clears the clipboard after 60 seconds if it still
-contains the exported data.
+the clipboard, Wave clears the clipboard after 60 seconds while the app is
+open, or when you next return to Wave if the 60 seconds have elapsed. If the
+operating system closes Wave or blocks background clipboard access, the
+clipboard may not be cleared automatically; clear it manually if needed.
 
 We retain your data on your device until you delete it or uninstall the app.
 You can export your data or delete all locally stored data at any time from
@@ -60,8 +62,14 @@ If you are a California resident, the California Consumer Privacy Act
 (CCPA/CPRA) and the California Online Privacy Protection Act (CalOPPA) give
 you the right to know what personal information is collected, to request
 access to it, to request deletion, to correct inaccurate information, and to
-opt out of sale or sharing. Wave does not sell or share personal information
-and does not discriminate against users who exercise these rights.
+opt out of sale or sharing. You also have the right to limit the use and
+disclosure of sensitive personal information: hydration, weight, and steps
+data are used only to provide the app features on your device and are never
+sold, shared, or used for advertising or profiling. Wave has no ads,
+analytics, or third-party tracking scripts and performs no cross-site
+tracking regardless of Do Not Track or Global Privacy Control (`Sec-GPC: 1`)
+signals. Wave does not sell or share personal information and does not
+discriminate against users who exercise these rights.
 
 You can exercise access, correction, and deletion rights directly in the app:
 use **Export data** and **Delete all data** in **Settings → Data & Privacy**,
