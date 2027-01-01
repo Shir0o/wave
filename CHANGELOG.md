@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.3](https://github.com/Shir0o/wave/compare/v1.7.2...v1.7.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **privacy:** add iOS privacy manifest and obscure app-switcher snapshots (closes [#109](https://github.com/Shir0o/wave/issues/109)) ([#112](https://github.com/Shir0o/wave/issues/112)) ([93914e3](https://github.com/Shir0o/wave/commit/93914e3e3903b9bcf9d2f4be66720d083c906634))
+
 ## [1.7.2](https://github.com/Shir0o/wave/compare/v1.7.1...v1.7.2) (2027-01-01)
 
 
