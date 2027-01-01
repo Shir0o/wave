@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.2](https://github.com/Shir0o/wave/compare/v1.7.1...v1.7.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **privacy:** clear expired clipboard on resume and add CPRA copy ([#110](https://github.com/Shir0o/wave/issues/110)) ([3ea01d7](https://github.com/Shir0o/wave/commit/3ea01d700a78ef808a359beb1657a06ddef9988f))
+
 ## [1.7.1](https://github.com/Shir0o/wave/compare/v1.7.0...v1.7.1) (2026-12-30)
 
 
