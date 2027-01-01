@@ -62,8 +62,10 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(
-        Provider.of<AppState>(context, listen: false)
-            .checkPendingExportClipboard(),
+        Provider.of<AppState>(
+          context,
+          listen: false,
+        ).checkPendingExportClipboard(),
       );
     }
   }
