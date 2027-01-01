@@ -173,7 +173,11 @@ void main() {
 
       expect(clipboard, contains('"schemaVersion": 1'));
       expect(clipboardWrites, 1);
-      expect(state.toastMessage, 'Data copied; clipboard clears in 60 seconds');
+      expect(
+        state.toastMessage,
+        'Data copied; clipboard clears in 60s while Wave is open or when you '
+        'return',
+      );
       expect(find.byType(AlertDialog), findsNothing);
 
       // Still present before the auto-clear deadline.

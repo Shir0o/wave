@@ -80,6 +80,7 @@ class AppState extends ChangeNotifier {
   // Export clipboard auto-clear
   static const Duration exportClipboardClearDelay = Duration(seconds: 60);
   Timer? _exportClipboardTimer;
+  DateTime? _exportClipboardClearAt;
   String? _pendingExportClipboard;
 
   // Getters
@@ -318,15 +319,32 @@ class AppState extends ChangeNotifier {
       const JsonEncoder.withIndent('  ').convert(exportData());
 
   /// Copies plaintext export JSON to the clipboard and clears it after
-  /// [exportClipboardClearDelay] when the clipboard still holds that export.
+  /// [exportClipboardClearDelay] while Wave is open, or on the next resume
+  /// once the deadline has passed, when the clipboard still holds that export.
   Future<void> copyExportToClipboard(String json) async {
     await Clipboard.setData(ClipboardData(text: json));
     _pendingExportClipboard = json;
+    final clearAt = DateTime.now().add(exportClipboardClearDelay);
+    _exportClipboardClearAt = clearAt;
     _exportClipboardTimer?.cancel();
     _exportClipboardTimer = Timer(exportClipboardClearDelay, () async {
-      await _clearPendingExportClipboard();
+      if (_exportClipboardClearAt == clearAt) {
+        await _clearPendingExportClipboard();
+      }
     });
-    showToast('Data copied; clipboard clears in 60 seconds');
+    showToast(
+      'Data copied; clipboard clears in 60s while Wave is open or when you '
+      'return',
+    );
+  }
+
+  /// Clears the pending export if its 60-second deadline has passed.
+  /// Call this when the app resumes from the background.
+  Future<void> checkPendingExportClipboard() async {
+    final clearAt = _exportClipboardClearAt;
+    if (_pendingExportClipboard == null || clearAt == null) return;
+    if (!DateTime.now().isAfter(clearAt)) return;
+    await _clearPendingExportClipboard();
   }
 
   /// Cancels the auto-clear timer and clears the clipboard if it still holds
@@ -334,6 +352,7 @@ class AppState extends ChangeNotifier {
   Future<void> _clearPendingExportClipboard() async {
     _exportClipboardTimer?.cancel();
     _exportClipboardTimer = null;
+    _exportClipboardClearAt = null;
     final expected = _pendingExportClipboard;
     _pendingExportClipboard = null;
     if (expected == null) return;

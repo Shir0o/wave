@@ -392,7 +392,7 @@ class SyncScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Export is plaintext JSON and is not encrypted. The clipboard copy is cleared automatically after 60 seconds.',
+                    'Export is plaintext JSON and is not encrypted. The clipboard copy is cleared after 60 seconds while Wave is open or when you next return to Wave; clear it manually if Wave is closed or background clipboard access is blocked.',
                     style: waveText(fontSize: 12, color: theme.text3),
                   ),
                   const SizedBox(height: 8),
