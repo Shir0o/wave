@@ -6,12 +6,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
 import 'package:wave/screens/sync_screen.dart';
 import 'package:wave/state/app_state.dart';
+import 'package:wave/theme/app_theme.dart';
+import 'package:wave/theme/wave_theme.dart';
 
 import 'mock_health.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   mockPlatformChannels();
+
+  setUpAll(() async {
+    // Load the bundled Fredoka family so 320x568 @ 1.6x layout assertions
+    // measure the same glyph widths as the app instead of the test font.
+    final loader = FontLoader('Fredoka');
+    for (final file in [
+      'assets/fonts/Fredoka-Regular.ttf',
+      'assets/fonts/Fredoka-Medium.ttf',
+      'assets/fonts/Fredoka-SemiBold.ttf',
+      'assets/fonts/Fredoka-Bold.ttf',
+    ]) {
+      loader.addFont(rootBundle.load(file));
+    }
+    await loader.load();
+  });
 
   group('SyncScreen Widget Tests', () {
     setUp(() {
@@ -323,6 +340,119 @@ void main() {
         }
       });
     }
+
+    testWidgets('Export dialog keeps JSON preview visible at 320x568 @ 1.6x', (
+      WidgetTester tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(320, 568));
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+
+      addTearDown(() async {
+        await tester.binding.setSurfaceSize(null);
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+
+      var clipboard = '';
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard = (call.arguments as Map)['text'] as String;
+          } else if (call.method == 'Clipboard.getData') {
+            return {'text': clipboard};
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      final state = AppState();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: MaterialApp(
+            theme: buildWaveTheme(AppThemeColors.light, Brightness.light),
+            home: const SyncScreen(),
+          ),
+        ),
+      );
+
+      final exportFinder = find.text('Export my data');
+      await tester.ensureVisible(exportFinder);
+      await tester.pump();
+      await tester.tap(exportFinder);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+
+      final dialogRect = tester.getRect(find.byType(AlertDialog));
+      final previewFinder = find.byKey(const ValueKey('export-json-preview'));
+      expect(previewFinder, findsOneWidget);
+      final previewRect = tester.getRect(previewFinder);
+      final disclaimerRect = tester.getRect(
+        find.textContaining('Export is plaintext JSON'),
+      );
+      final copyFinder = find.widgetWithText(ElevatedButton, 'Copy');
+      final closeFinder = find.widgetWithText(TextButton, 'Close');
+      final copyRect = tester.getRect(copyFinder);
+      final closeRect = tester.getRect(closeFinder);
+
+      // Preview sits inside the dialog, above the actions row, and is
+      // meaningfully visible without scrolling.
+      expect(previewRect.top, greaterThanOrEqualTo(dialogRect.top));
+      expect(previewRect.bottom, lessThanOrEqualTo(dialogRect.bottom));
+      expect(previewRect.top, greaterThanOrEqualTo(disclaimerRect.bottom));
+      expect(previewRect.top, lessThan(copyRect.top));
+      expect(previewRect.bottom, lessThanOrEqualTo(copyRect.top + 1));
+      expect(previewRect.height, greaterThanOrEqualTo(60));
+      expect(copyRect.top - disclaimerRect.bottom, greaterThanOrEqualTo(60));
+
+      // The JSON text inside the preview intersects the visible preview box.
+      final jsonFinder = find.descendant(
+        of: previewFinder,
+        matching: find.textContaining('"app": "Wave"'),
+      );
+      expect(jsonFinder, findsOneWidget);
+      final jsonRect = tester.getRect(jsonFinder);
+      expect(jsonRect.top, lessThan(previewRect.bottom));
+      expect(jsonRect.bottom, greaterThan(previewRect.top));
+      expect(jsonRect.top, lessThan(copyRect.top));
+
+      // Action buttons meet the 48dp minimum tap target.
+      expect(copyRect.width, greaterThanOrEqualTo(48));
+      expect(copyRect.height, greaterThanOrEqualTo(48));
+      expect(closeRect.width, greaterThanOrEqualTo(48));
+      expect(closeRect.height, greaterThanOrEqualTo(48));
+
+      // Copy still copies JSON and dismisses the dialog.
+      await tester.tap(copyFinder);
+      await tester.pumpAndSettle();
+      expect(clipboard, contains('"schemaVersion": 1'));
+      expect(find.byType(AlertDialog), findsNothing);
+
+      // Close still dismisses the dialog.
+      await tester.ensureVisible(exportFinder);
+      await tester.pump();
+      await tester.tap(exportFinder);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+
+      // Drain the clipboard auto-clear and toast timers from Copy.
+      await tester.pump(const Duration(seconds: 61));
+      await tester.pump();
+    });
 
     testWidgets('Delete all data requires confirmation and clears logs', (
       WidgetTester tester,

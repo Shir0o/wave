@@ -430,6 +430,17 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.textContaining('"app": "Wave"'), findsOneWidget);
 
+    final dialogRect = tester.getRect(find.byType(AlertDialog));
+    final previewFinder = find.byKey(const ValueKey('export-json-preview'));
+    expect(previewFinder, findsOneWidget);
+    final previewRect = tester.getRect(previewFinder);
+    final copyRect = tester.getRect(
+      find.widgetWithText(ElevatedButton, 'Copy'),
+    );
+    expect(previewRect.top, greaterThanOrEqualTo(dialogRect.top));
+    expect(previewRect.bottom, lessThanOrEqualTo(copyRect.top + 1));
+    expect(previewRect.height, greaterThanOrEqualTo(60));
+
     if (autoUpdateGoldenFiles) {
       await expectLater(
         find.byType(MaterialApp),

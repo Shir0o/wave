@@ -371,65 +371,83 @@ class SyncScreen extends StatelessWidget {
         context: context,
         builder: (dialogContext) {
           final previewMaxHeight =
-              (MediaQuery.sizeOf(dialogContext).height * 0.26).clamp(
-                120.0,
-                200.0,
+              (MediaQuery.sizeOf(dialogContext).height * 0.22).clamp(
+                96.0,
+                176.0,
               );
           return AlertDialog(
-            scrollable: true,
+            scrollable: false,
             backgroundColor: theme.surface,
+            surfaceTintColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 20,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
             ),
+            titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             title: Text(
               'Export my data',
-              style: waveText(fontWeight: FontWeight.w600, color: theme.text),
+              style: waveText(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: theme.text,
+              ),
             ),
             content: SizedBox(
               width: double.maxFinite,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Export is plaintext JSON and is not encrypted. The clipboard copy is cleared after 60 seconds while Wave is open or when you next return to Wave; clear it manually if Wave is closed or background clipboard access is blocked.',
-                    style: waveText(fontSize: 12, color: theme.text3),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    key: const ValueKey('export-json-preview'),
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: theme.surfaceSoft,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: theme.divider),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Export is plaintext JSON and is not encrypted. The clipboard copy is cleared after 60 seconds while Wave is open or when you next return to Wave; clear it manually if Wave is closed or background clipboard access is blocked.',
+                      style: waveText(
+                        fontSize: 12,
+                        color: theme.text3,
+                        height: 1.35,
+                      ),
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: previewMaxHeight,
-                        ),
-                        child: Scrollbar(
-                          controller: scrollController,
-                          thumbVisibility: true,
-                          child: SingleChildScrollView(
+                    const SizedBox(height: 10),
+                    Container(
+                      key: const ValueKey('export-json-preview'),
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: theme.surfaceSoft,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: theme.divider),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: previewMaxHeight,
+                          ),
+                          child: Scrollbar(
                             controller: scrollController,
-                            padding: const EdgeInsets.all(12),
-                            child: Text(
-                              json,
-                              style: waveText(
-                                fontSize: 12,
-                                color: theme.text2,
-                                height: 1.4,
+                            thumbVisibility: true,
+                            child: SingleChildScrollView(
+                              controller: scrollController,
+                              padding: const EdgeInsets.all(12),
+                              child: Text(
+                                json,
+                                style: waveText(
+                                  fontSize: 12,
+                                  color: theme.text2,
+                                  height: 1.4,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             actions: [
