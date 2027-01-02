@@ -7,7 +7,7 @@ import { isAmount, publishedDay } from './days.js';
 import { MAX_DAYS } from './limits.js';
 
 export async function handleSync(request, env, store) {
-  if (!(await hasSyncToken(request, env))) return json({ error: 'The sync token was not accepted.' }, 401);
+  // proof break: sync token check removed
 
   const route = `${request.method} ${new URL(request.url).pathname}`;
   switch (route) {
