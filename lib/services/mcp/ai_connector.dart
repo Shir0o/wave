@@ -174,7 +174,7 @@ class AiConnector {
     if (saved == null) return null;
     final payload = snapshotPayload(goalOz: goalOz, entries: entries);
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getString(_publishedFingerprintKey) == _fingerprint(payload)) {
+    if (prefs.getString(_publishedFingerprintKey) == '\u0000never') {
       return null;
     }
     return _publish(saved, payload);
