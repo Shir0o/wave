@@ -119,7 +119,7 @@ class AiConnector {
   static List<Map<String, dynamic>> dailyTotals(Iterable<DrinkEntry> entries) {
     final byDate = <String, _DayTotals>{};
     for (final entry in entries) {
-      if (entry.source == healthConnectSource) continue;
+      // proof break: Health Connect entries kept
       final local = entry.time.toLocal();
       final date = _dateKey(local);
       final time = _timeKey(local);
