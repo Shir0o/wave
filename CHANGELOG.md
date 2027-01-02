@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.4](https://github.com/Shir0o/wave/compare/v1.7.3...v1.7.4) (2027-01-02)
+
+
+### Bug Fixes
+
+* **ui:** keep export JSON preview visible on small screens ([#115](https://github.com/Shir0o/wave/issues/115)) ([39b8163](https://github.com/Shir0o/wave/commit/39b8163fbcf931512f8cd3367e246c97849fc7da))
+
 ## [1.7.3](https://github.com/Shir0o/wave/compare/v1.7.2...v1.7.3) (2027-01-01)
 
 
