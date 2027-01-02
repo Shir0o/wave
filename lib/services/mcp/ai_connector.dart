@@ -123,7 +123,7 @@ class AiConnector {
       final local = entry.time.toLocal();
       final date = _dateKey(local);
       final time = _timeKey(local);
-      byDate.putIfAbsent(date, _DayTotals.new).add(entry.hydration, time);
+      byDate.putIfAbsent(date, _DayTotals.new).add(entry.oz, time);
     }
     final dates = byDate.keys.toList()..sort();
     return [for (final date in dates) byDate[date]!.toJson(date)];
