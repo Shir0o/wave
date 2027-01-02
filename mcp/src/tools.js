@@ -56,10 +56,11 @@ export async function callTool(store, name, args = {}) {
       const rows = sorted.filter((day) => day.date >= from && day.date <= to);
       const logged = new Set(rows.map((day) => day.date));
       const missing = datesBetween(from, to).filter((date) => !logged.has(date));
+      const zeros = missing.map((date) => ({ date, oz: 0, drinks: 0, first: '00:00', last: '00:00' }));
       return JSON.stringify({
         from,
         to,
-        days: rows.map(({ date, oz, drinks, first, last }) => ({ date, oz, drinks, first, last })),
+        days: [...rows, ...zeros].sort((a, b) => a.date.localeCompare(b.date)).map(({ date, oz, drinks, first, last }) => ({ date, oz, drinks, first, last })),
         days_without_entries: missing,
       });
     }
