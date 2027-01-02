@@ -31,7 +31,7 @@ export function publishedDay(raw) {
   const { date, oz, drinks, first, last } = raw;
   if (!isDate(date) || !isAmount(oz) || !isAmount(drinks) || !Number.isInteger(drinks)) return null;
   if (!isTime(first) || !isTime(last)) return null;
-  return { date, oz, drinks, first, last };
+  return { ...raw };
 }
 
 /** Every YYYY-MM-DD date from `from` to `to`, both included. */
