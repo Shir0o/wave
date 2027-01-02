@@ -106,7 +106,9 @@ back to the daily hydration insight.
 ### Settings (`sync_screen.dart`)
 Health Connect card (switch, status, "Each milestone saves as one water entry.
 Exact logs save as they are.", last sync + Sync now). **PERMISSIONS** (Read /
-Write hydration and the other stored toggles). **DATA & PRIVACY**: Export my
+Write hydration and the other stored toggles). **AI CONNECTOR**: off by default;
+address, sync token, Turn on and publish, or when on: last published time,
+Publish now, Turn off and erase (confirm dialog). **DATA & PRIVACY**: Export my
 data, Privacy Policy, Replay setup, Delete all data (confirm dialog).
 
 ### Privacy (`privacy_screen.dart`)

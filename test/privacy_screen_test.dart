@@ -48,6 +48,7 @@ void main() {
         find.textContaining('github.com/Shir0o/wave/issues'),
         findsNothing,
       );
+      await tester.scrollUntilVisible(find.text('Contact'), 200);
       expect(
         find.textContaining('github.com/Shir0o/wave/security/advisories/new'),
         findsOneWidget,
@@ -60,12 +61,24 @@ void main() {
       );
       expect(find.textContaining('correct'), findsWidgets);
       expect(find.text('Contact'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Optional AI connector'), 200);
+      expect(find.text('Optional AI connector'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Drink names, caffeine, steps, body weight, and Health Connect '
+          'entries are never sent',
+        ),
+        findsOneWidget,
+      );
 
       final policyFile = File('PRIVACY.md').readAsStringSync();
       expect(policyFile, contains('Tony Wang (Shir0o)'));
       expect(policyFile, contains('yilongwang05@gmail.com'));
       expect(policyFile, contains('plaintext JSON and are not encrypted'));
       expect(policyFile, contains('60 seconds'));
+      expect(policyFile, contains('## Optional AI Connector'));
+      expect(policyFile, contains('off by default'));
+      expect(policyFile, contains('Turn off and erase'));
     },
   );
 
