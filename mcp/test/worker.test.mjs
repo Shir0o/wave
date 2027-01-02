@@ -4,6 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { after, before, beforeEach, test } from 'node:test';
 import { createTestHarness } from 'wrangler';
 import { open, seal, storageKey } from '../src/crypto.js';
+import { publishedDay } from '../src/days.js';
 
 let ORIGIN;
 const PASSWORD = 'correct horse battery';
@@ -167,15 +168,22 @@ test('the consent page names the app and cannot be framed', async () => {
 });
 
 test('only the five day fields are kept, whatever is sent', async () => {
-  await publish([
-    {
-      ...day1,
-      name: 'secret-name',
-      caffeine: 95,
-      weight: 170,
-      notes: 'secret-note',
-    },
+  const raw = {
+    ...day1,
+    name: 'secret-name',
+    caffeine: 95,
+    weight: 170,
+    notes: 'secret-note',
+  };
+  assert.deepEqual(publishedDay(raw), day1);
+  assert.deepEqual(Object.keys(publishedDay(raw)), [
+    'date',
+    'oz',
+    'drinks',
+    'first',
+    'last',
   ]);
+  await publish([raw]);
   const overview = await tool('water_overview', {});
   const daily = await tool('daily_water', { from: '2026-03-01', to: '2026-03-01' });
   for (const seen of [overview, daily]) {
