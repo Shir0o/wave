@@ -1,6 +1,6 @@
 # Wave Privacy Policy and Notice at Collection
 
-Effective date: December 15, 2026
+Effective date: January 2, 2027
 
 Wave is a hydration tracking app developed for iOS and Android. This policy
 explains what data Wave handles, why, how it is stored, and the choices you
@@ -19,13 +19,21 @@ When you use Wave we collect the information you enter into the app:
   turn on Health Connect or Apple Health sync. Depending on the permissions
   you grant, Wave reads steps, body weight, and water logs, and writes water
   and caffeine entries.
+- **Optional AI connector**: only when you turn it on in Settings, Wave sends
+  daily water totals derived from your logs to an MCP connector you run in your
+  own Cloudflare account. The snapshot contains each logged day's date, total
+  hydration in ounces, number of drinks, first and last drink times, and your
+  current daily goal. It never includes drink names, caffeine, steps, body
+  weight, or entries whose source is Health Connect. You choose the connector
+  address and sync token; AI apps you authorize can read the snapshot.
 - **No account or contact data**: Wave does not require an account and does
   not collect your name, email address, contacts, location, or advertising
   identifiers.
 
-Wave does not operate a backend server for your logs, does not include
-third-party analytics or advertising SDKs, and does not sell or share your
-personal information.
+Wave does not operate a backend server for your logs (the optional AI connector
+runs in your own Cloudflare account, not ours), does not include third-party
+analytics or advertising SDKs, and does not sell or share your personal
+information.
 
 ## How We Use Data
 
@@ -34,7 +42,9 @@ Wave uses the data above only to:
 - show your hydration progress, history, trends, and streaks;
 - store your reminder schedule;
 - optionally sync hydration and related health data with Health Connect or
-  Apple Health when you grant permission; and
+  Apple Health when you grant permission;
+- send daily water totals to the optional AI connector you turn on and run
+  yourself; and
 - personalize your daily goal if you enable activity or weight permissions.
 
 ## Storage, Security, and Retention
@@ -51,10 +61,25 @@ clipboard may not be cleared automatically; clear it manually if needed.
 We retain your data on your device until you delete it or uninstall the app.
 You can export your data or delete all locally stored data at any time from
 the **Settings → Data & Privacy** section. Deleting all data removes your logs,
-settings, and the local encryption key from Wave. It does not remove records
-Wave already wrote to Health Connect or Apple Health; those records remain in
-those platforms and are governed by the permissions you grant there. You can
-delete or revoke access at any time in the platform settings.
+settings, and the local encryption key from Wave, and also erases the published
+copy and the saved connector address and token; if the connector cannot be
+reached, Wave says so and still deletes what is on the phone. It does not remove
+records Wave already wrote to Health Connect or Apple Health; those records
+remain in those platforms and are governed by the permissions you grant there.
+You can delete or revoke access at any time in the platform settings.
+
+## Optional AI Connector
+
+The AI connector is off by default. When you turn it on, Wave publishes daily
+totals to an MCP server that you run in your own Cloudflare account. Each day
+contains only the date, total hydration in ounces, number of drinks, and the
+first and last drink times, along with your current daily goal. Drink names,
+caffeine, steps, body weight, and Health Connect entries are never sent. The
+snapshot is stored encrypted with a key derived from your sync token, and AI
+apps you authorize can read it. To erase it, turn the connector off with
+**Turn off and erase** in Settings or use **Delete all data**; both also remove
+the saved address and token from your phone, and **Delete all data** still
+deletes local data if the connector cannot be reached.
 
 ## Your Privacy Rights
 
@@ -92,8 +117,11 @@ personal information from children under 13.
 
 ## Third-Party Integrations
 
-Wave does not currently send data to third-party integrations. Health Connect
-and Apple Health are used only when you explicitly opt in and grant
+Wave does not send data to third-party integrations except the optional AI
+connector you turn on. When enabled, daily water totals go to the Cloudflare
+Worker you run and to the AI apps you authorize, which may send them to their
+own model providers; Wave cannot control what those apps do with them. Health
+Connect and Apple Health are used only when you explicitly opt in and grant
 permissions.
 
 ## Changes

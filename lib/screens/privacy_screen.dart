@@ -18,16 +18,21 @@ const List<PolicySection> privacyPolicySections = [
         '(drink name, volume, hydration value, caffeine estimate, timestamps, '
         'and source), your app settings, and — only if you opt in — Health '
         'Connect or Apple Health data such as water logs, steps, and weight. '
-        'Wave does not require an account and does not collect your name, '
-        'email, contacts, location, or advertising identifiers.',
+        'If you turn on the optional AI connector, Wave sends daily water '
+        'totals (date, total hydration in ounces, drink count, and first and '
+        'last drink times) plus your current goal to a connector you run in '
+        'your own Cloudflare account. Wave does not require an account and '
+        'does not collect your name, email, contacts, location, or '
+        'advertising identifiers.',
   ),
   PolicySection(
     'How we use data',
     'Your data is used on-device to show hydration progress, history, trends, '
-        'and streaks, to store your reminder schedule, and to sync with '
-        'Health Connect or Apple Health when you grant permission. Wave does '
-        'not sell or share personal information and includes no advertising '
-        'or analytics SDKs.',
+        'and streaks, to store your reminder schedule, to sync with Health '
+        'Connect or Apple Health when you grant permission, and — if you turn '
+        'it on — to send daily water totals to your optional AI connector. '
+        'Wave does not sell or share personal information and includes no '
+        'advertising or analytics SDKs.',
   ),
   PolicySection(
     'Storage and retention',
@@ -60,8 +65,12 @@ const List<PolicySection> privacyPolicySections = [
   ),
   PolicySection(
     'Third-party integrations',
-    'Wave does not send data to third-party integrations. Health Connect '
-        'and Apple Health are used only when you opt in.',
+    'Wave does not send data to third-party integrations except the optional '
+        'AI connector you turn on. When enabled, daily water totals go to the '
+        'Cloudflare Worker you run and to the AI apps you authorize, which '
+        'may send them to their own model providers; Wave cannot control what '
+        'those apps do with them. Health Connect and Apple Health are used '
+        'only when you opt in.',
   ),
   PolicySection(
     'Contact',
@@ -76,6 +85,19 @@ const List<PolicySection> privacyPolicySections = [
     'Wave is not directed to children under 13 and does not knowingly collect '
         'their personal information. Updates to this policy will appear in '
         'this screen and in PRIVACY.md in the project repository.',
+  ),
+  PolicySection(
+    'Optional AI connector',
+    'The AI connector is off by default. When you turn it on, Wave publishes '
+        'daily water totals to a server you run in your own Cloudflare account: '
+        'each logged day contains only the date, total hydration in ounces, '
+        'drink count, and first and last drink times, plus your current goal. '
+        'Drink names, caffeine, steps, body weight, and Health Connect entries '
+        'are never sent. The published copy is stored encrypted with a key '
+        'derived from your sync token, and AI apps you authorize can read it. '
+        'Turn off and erase in Settings, or Delete all data, also removes the '
+        'saved address and token from your phone; Delete all data still '
+        'deletes local data if the connector cannot be reached.',
   ),
 ];
 
@@ -130,7 +152,7 @@ class PrivacyScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
                 children: [
                   Text(
-                    'Notice at Collection · Effective December 15, 2026',
+                    'Notice at Collection · Effective January 2, 2027',
                     style: waveText(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
