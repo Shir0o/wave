@@ -9,10 +9,12 @@ import 'package:health/health.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wave/models/drink_entry.dart';
 import 'package:wave/security/local_encryption.dart';
+import 'package:wave/services/mcp/ai_connector.dart';
 import 'package:wave/utils/milestones.dart' as ms;
 
 class AppState extends ChangeNotifier {
   final LocalEncryption _encryption;
+  final AiConnector _connector;
 
   String _currentScreen = 'home';
   bool _hasCompletedOnboarding = false;
@@ -77,6 +79,10 @@ class AppState extends ChangeNotifier {
   // Toast notifications
   String? _toastMessage;
 
+  // Optional AI connector
+  String? _aiConnectorError;
+  bool _aiPublishInFlight = false;
+
   // Export clipboard auto-clear
   static const Duration exportClipboardClearDelay = Duration(seconds: 60);
   Timer? _exportClipboardTimer;
@@ -135,10 +141,13 @@ class AppState extends ChangeNotifier {
   List<Map<String, dynamic>> get permissions => _permissions;
   double get onbGoal => _onbGoal;
   String? get toastMessage => _toastMessage;
+  AiConnector get aiConnector => _connector;
+  String? get aiConnectorError => _aiConnectorError;
 
   // Constructor loads persisted settings
-  AppState({LocalEncryption? encryption})
-    : _encryption = encryption ?? LocalEncryption() {
+  AppState({LocalEncryption? encryption, AiConnector? connector})
+    : _encryption = encryption ?? LocalEncryption(),
+      _connector = connector ?? AiConnector() {
     _loadFromPrefs().then((_) {
       _initHealth();
     });
@@ -368,9 +377,87 @@ class AppState extends ChangeNotifier {
     super.dispose();
   }
 
+  void _setAiConnectorError(String? message) {
+    if (_aiConnectorError == message) return;
+    _aiConnectorError = message;
+    notifyListeners();
+  }
+
+  /// Publishes daily totals when the app goes to the background, only if they
+  /// changed. At most one request is in flight, and a failure never holds up
+  /// logging; the card shows it.
+  Future<void> publishAiConnectorOnBackground() async {
+    if (_aiPublishInFlight) return;
+    _aiPublishInFlight = true;
+    try {
+      final publication = await _connector.publishIfChanged(
+        goalOz: _goalOz,
+        entries: _entries,
+      );
+      if (publication != null) _setAiConnectorError(null);
+    } on AiConnectorException catch (error) {
+      _setAiConnectorError(error.message);
+    } catch (_) {
+      _setAiConnectorError('Something went wrong on this device. Try again.');
+    } finally {
+      _aiPublishInFlight = false;
+    }
+  }
+
+  Future<AiConnectorPublication> turnOnAiConnector(
+    AiConnectorSettings settings,
+  ) async {
+    try {
+      final publication = await _connector.turnOn(
+        settings,
+        goalOz: _goalOz,
+        entries: _entries,
+      );
+      _setAiConnectorError(null);
+      return publication;
+    } on AiConnectorException catch (error) {
+      _setAiConnectorError(error.message);
+      rethrow;
+    }
+  }
+
+  Future<AiConnectorPublication> publishAiConnectorNow() async {
+    try {
+      final publication = await _connector.publish(
+        goalOz: _goalOz,
+        entries: _entries,
+      );
+      _setAiConnectorError(null);
+      return publication;
+    } on AiConnectorException catch (error) {
+      _setAiConnectorError(error.message);
+      rethrow;
+    }
+  }
+
+  Future<bool> turnOffAiConnector({bool evenIfUnreachable = false}) async {
+    try {
+      final erased = await _connector.turnOff(
+        evenIfUnreachable: evenIfUnreachable,
+      );
+      _setAiConnectorError(null);
+      return erased;
+    } on AiConnectorException catch (error) {
+      _setAiConnectorError(error.message);
+      rethrow;
+    }
+  }
+
   /// Deletes all locally stored logs, settings, and the encryption key.
   Future<void> deleteAllData() async {
     await _clearPendingExportClipboard();
+    var connectorErased = true;
+    try {
+      connectorErased = await _connector.turnOff(evenIfUnreachable: true);
+    } catch (_) {
+      connectorErased = false;
+    }
+    _aiConnectorError = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     await _encryption.deleteKey();
@@ -395,7 +482,12 @@ class AppState extends ChangeNotifier {
     _stepsSyncedAt = null;
     _syncedWeightLbs = 0.0;
 
-    showToast('All data deleted');
+    showToast(
+      connectorErased
+          ? 'All data deleted'
+          : 'All data deleted. The AI connector could not be reached; its '
+                'published copy may remain.',
+    );
     notifyListeners();
   }
 
