@@ -4,6 +4,7 @@ import 'package:wave/screens/privacy_screen.dart';
 import 'package:wave/state/app_state.dart';
 import 'package:wave/theme/app_theme.dart';
 import 'package:wave/theme/wave_theme.dart';
+import 'package:wave/widgets/ai_connector_card.dart';
 
 class SyncScreen extends StatelessWidget {
   const SyncScreen({super.key});
@@ -237,6 +238,19 @@ class SyncScreen extends StatelessWidget {
                   },
                 ),
               ),
+              const SizedBox(height: 20),
+              // AI connector header
+              Text(
+                'AI CONNECTOR',
+                style: waveText(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: theme.text3,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const AiConnectorCard(),
               const SizedBox(height: 20),
               // Data & Privacy header
               Text(
@@ -500,9 +514,11 @@ class SyncScreen extends StatelessWidget {
           ),
           content: Text(
             'This permanently removes all hydration logs, settings, reminders, '
-            'and the local encryption key from this device. Records already '
-            'written to Health Connect or Apple Health are managed by those '
-            'platforms and are not removed here. This cannot be undone.',
+            'and the local encryption key from this device. If the AI '
+            'connector is on, its published copy and saved address and token '
+            'are erased too. Records already written to Health Connect or '
+            'Apple Health are managed by those platforms and are not removed '
+            'here. This cannot be undone.',
             style: waveText(color: theme.text2, fontSize: 14),
           ),
           actions: [
