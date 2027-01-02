@@ -67,6 +67,13 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper>
           listen: false,
         ).checkPendingExportClipboard(),
       );
+    } else if (state == AppLifecycleState.paused) {
+      unawaited(
+        Provider.of<AppState>(
+          context,
+          listen: false,
+        ).publishAiConnectorOnBackground(),
+      );
     }
   }
 
